@@ -106,7 +106,7 @@ class PlannerRegistrationHandlerTest {
     /** 이 사람의 코스 찾기 로그 하나(후보는 순위순). 로그 id */
     @SafeVarargs
     private UUID plan(UUID member, List<GeoPoint>... candidates) {
-        PlanForm form = new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 4_000, null, Set.of(), null, null);
+        PlanForm form = new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 4_000, null, Set.of(), null, null, null);
         List<PlanCandidate> sent = java.util.Arrays.stream(candidates)
                 .map(points -> new PlanCandidate(points, 4_000, 0, 0, 0, 0, null, null, null, null)).toList();
         logs.savePlan(member, new PlanRequest(form, BASE, null), PlanResult.found(sent, null, Set.of()), 10, 100L, 10L);

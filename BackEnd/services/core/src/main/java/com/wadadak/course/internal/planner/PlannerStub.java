@@ -57,7 +57,7 @@ class PlannerStub implements CoursePlanner, StubImplementation {
         }
         Integer distance = text.contains("초보") ? null : 5_000;
         return new PlanForm(new Start(StartKind.PLACE, "선문대"), Shape.LOOP, null, null, distance, null,
-                Set.of(Pref.AVOID_ARTERIAL), Set.of(Pref.NO_RETRACE), null);
+                Set.of(Pref.AVOID_ARTERIAL), Set.of(Pref.NO_RETRACE), null, null);
     }
 
     @Override

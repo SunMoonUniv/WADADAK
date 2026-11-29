@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * 문장 → 폼의 규칙 부분(B3 자동 생성 문장 입력). 숫자 · 장소 이름 · 분명한 단어만 읽고, 놓친 칸은 Jev가 보충한다({@link SentenceParser}).
@@ -43,11 +44,19 @@ final class SentenceRules {
     private static final Pattern FULL = Pattern.compile("풀\\s*코스|풀\\s*마라톤");
     private static final Pattern HOURS = Pattern.compile("(\\d+|한|두|세)\\s*시간(\\s*반)?");
     private static final Pattern MINUTES = Pattern.compile("(\\d+)\\s*분");
+    /** 범위는 가운데 값: "5~7km" · "5km에서 7km 사이" · "5-7k" → 6km. 앞 숫자의 단위는 없어도 된다 */
+    private static final Pattern KM_RANGE = Pattern.compile(
+            "(\\d+(?:\\.\\d+)?)\\s*(?:km|키로|킬로|k)?\\s*(?:~|-|에서|부터)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:km|키로|킬로|k)(?![a-z])",
+            Pattern.CASE_INSENSITIVE);
+    /** "30~40분" · "30분에서 40분" → 35분 */
+    private static final Pattern MINUTES_RANGE = Pattern.compile("(\\d+)\\s*(?:분)?\\s*(?:~|-|에서|부터)\\s*(\\d+)\\s*분");
 
     static Numbers numbers(String text) {
         Integer distance = null;
         Matcher m;
-        if ((m = KM.matcher(text)).find()) {
+        if ((m = KM_RANGE.matcher(text)).find()) {
+            distance = toInt((Double.parseDouble(m.group(1)) + Double.parseDouble(m.group(2))) / 2 * 1000);
+        } else if ((m = KM.matcher(text)).find()) {
             distance = toInt(Double.parseDouble(m.group(1)) * 1000);
         } else if ((m = METER.matcher(text)).find()) {
             distance = toInt(Double.parseDouble(m.group(1)));
@@ -59,7 +68,9 @@ final class SentenceRules {
             distance = 42_195;
         }
         Integer duration = null;
-        if ((m = HOURS.matcher(text)).find()) {
+        if ((m = MINUTES_RANGE.matcher(text)).find()) {
+            duration = toInt((Double.parseDouble(m.group(1)) + Double.parseDouble(m.group(2))) / 2);
+        } else if ((m = HOURS.matcher(text)).find()) {
             double hours = switch (m.group(1)) {
                 case "한" -> 1;
                 case "두" -> 2;
@@ -101,12 +112,13 @@ final class SentenceRules {
     private static final Set<String> NOT_PLACE = Set.of("여기", "집", "곳", "동네", "데", "안", "근처", "우리", "지금", "반환점", "중간",
             "길", "코스", "공원", "출발", "바퀴", "거리", "오늘", "내일", "아침", "저녁", "처음", "이제",
             // 어림말: "5km 정도" · "30분 쯤"
-            "정도", "쯤", "사이", "이상", "이하", "내외", "가량", "남짓");
-    private static final Set<String> NEAR = Set.of("근처", "앞", "부근", "주변", "쪽");
+            "정도", "쯤", "사이", "이상", "이하", "내외", "가량", "남짓",
+            "왕복", "편도", "순환", "위치");
+    private static final Set<String> NEAR = Set.of("근처", "앞", "부근", "주변", "쪽", "근방", "언저리", "일대", "기준", "기점", "둘레", "안쪽");
     /** "공원 안에서"처럼 장소 안을 말할 때의 "에서"는 출발지가 아니다 */
     private static final Set<String> INSIDE = Set.of("안", "속");
     /** "선문대 정문에서" · "선문대 인문관부터"는 앞 단어와 붙여 "선문대 정문" · "선문대 인문관"으로 읽는다 */
-    private static final Pattern PART_OF_PLACE = Pattern.compile("(정문|후문|입구|관|홀|센터|캠퍼스)$");
+    private static final Pattern PART_OF_PLACE = Pattern.compile("(정문|후문|입구|관|홀|센터|캠퍼스|광장|기숙사)$");
     /** 끝이 이러면 동사 · 조사가 붙은 말이라 장소가 아니다. "돌아오기" · "달리기"처럼 동사를 명사로 만든 말도 */
     private static final Pattern VERBISH = Pattern.compile(
             "(요|어|줘|자|해|돼|다|게|로|고|서|와|래|꼬|는|싶어|추천|부탁해요|코스|km|키로|킬로|오기|가기|하기|뛰기|리기|걷기|돌기)$");
@@ -168,8 +180,8 @@ final class SentenceRules {
                 if (NEAR.contains(w)) {
                     continue;
                 }
-                // "5km 아산역까지"의 "아산역까지"는 도착이다
-                if (verbish(w) || hasDigit(w) || NOT_PLACE.contains(w) || END.matcher(w).find()) {
+                // "5km 아산역까지"의 "아산역까지"는 도착이다. "5km 평지 편의점"의 "편의점"은 원하는 길이다
+                if (verbish(w) || hasDigit(w) || NOT_PLACE.contains(w) || END.matcher(w).find() || prefWord(w)) {
                     break;
                 }
                 tail.add(w);
@@ -192,6 +204,72 @@ final class SentenceRules {
                     .findFirst().orElse(null);
         }
         return new Spans(start, end, via);
+    }
+
+    /** 장소 후보에서 떼는 조사(긴 것부터). 지명 끝에 흔한 "도"(여의도) · "로"(종로) · "이" · "가"는 떼지 않는다 */
+    private static final List<String> PARTICLES = List.of("에서부터", "에서", "부터", "까지", "으로", "이랑", "하고", "랑", "에",
+            "을", "를", "은", "는", "과", "와", "만");
+    /** 꾸미는 말 끝: "많은" · "짧은" · "연습할" · "급하면" · "많이" · "계단이나" */
+    private static final Pattern MODIFIER = Pattern.compile("(은|할|한|린|던|면|는데|은데|이나|만한|이|히)$");
+    /** 장소가 아닌 흔한 말 */
+    private static final Set<String> NOT_CANDIDATE = Set.of("한바퀴", "왕복", "편도", "순환", "경유", "러닝", "조깅", "마라톤", "하프",
+            "풀코스", "루트", "초보", "초보자", "가볍게", "천천히", "빨리", "그냥", "아무", "동네", "대회", "훈련", "연습", "장거리", "산책",
+            "산책로", "출근", "점심", "주말", "밤", "새벽", "땀", "다리", "근력", "숨", "넓게", "크게", "쭉", "다시", "같은", "반복", "갔던",
+            "빙빙", "단지", "아파트", "사람", "차", "트럭", "보도블록", "횡단보도", "사거리", "큰길", "대로", "차도", "골목",
+            "따라", "위주", "둘레", "대비", "거라", "옆", "데나", "시간", "그대", "쌩쌩", "잔뜩", "다니", "들를", "돌아오");
+
+    /**
+     * 출발 · 도착 · 경유 장소가 될 만한 말(Jev가 고른다, {@link SentenceParser}). 규칙이 읽은 이름({@link #spans})을 먼저 두고,
+     * 나머지는 문장의 단어에서 조사를 떼고 동사 · 숫자 · 원하는 길 · 흔한 말을 뺀 것이다. "선문대 정문"처럼 건물 이름은 앞 단어와 붙인다.
+     *
+     * @return 겹치지 않게 최대 {@value #MAX_CANDIDATES}개
+     */
+    static List<String> placeCandidates(String text) {
+        List<String> out = new ArrayList<>();
+        Spans spans = spans(text);
+        for (String s : new String[]{spans.start(), spans.end(), spans.via()}) {
+            if (s != null && !out.contains(s)) {
+                out.add(s);
+            }
+        }
+        List<String> words = tokens(text);
+        String prev = null;
+        for (String w : words) {
+            String word = stripParticle(w);
+            boolean candidate = word.length() >= 2 && !NUMBER_WORD.matcher(word).find() && !NOT_PLACE.contains(word) && !NEAR.contains(word)
+                    && !NOT_CANDIDATE.contains(word) && !verbish(word) && !prefWord(word) && !ON_TOPIC.matcher(word).find()
+                    && !VIA_WORD.matcher(word).find() && !MODIFIER.matcher(w).find()
+                    && (!Character.isLetter(word.charAt(0)) || word.charAt(0) >= '가' || Character.isUpperCase(word.charAt(0)));
+            if (candidate) {
+                String name = PART_OF_PLACE.matcher(word).find() && prev != null ? prev + " " + word : word;
+                if (out.stream().noneMatch(o -> o.contains(name) || name.contains(o))) {
+                    out.add(name);
+                } else if (name.contains(" ")) { // "선문대"보다 "선문대 정문"
+                    out.replaceAll(o -> name.contains(o) ? name : o);
+                }
+            }
+            prev = candidate ? word : null;
+        }
+        return out.size() > MAX_CANDIDATES ? List.copyOf(out.subList(0, MAX_CANDIDATES)) : List.copyOf(out);
+    }
+
+    static final int MAX_CANDIDATES = 5;
+    /** 숫자 · 단위 말("10km" · "30분" · "1시간"). "을지로3가역" · "518기념공원"처럼 숫자가 든 지명은 후보로 둔다 */
+    private static final Pattern NUMBER_WORD = Pattern.compile(
+            "^\\d+(?:\\.\\d+)?\\s*(?:km|k|m|키로|킬로|미터|분|시간|번|개|곳|바퀴)?$|^\\d+(?:km|k|m|키로|킬로|미터|분|시간)", Pattern.CASE_INSENSITIVE);
+
+    private static String stripParticle(String word) {
+        for (String p : PARTICLES) {
+            if (word.endsWith(p) && word.length() - p.length() >= 2) {
+                return word.substring(0, word.length() - p.length());
+            }
+        }
+        return word;
+    }
+
+    /** 원하는 길을 말하는 단어(편의점 · 화장실 · 평지 · 언덕 · 인도 · 가로등 …). 장소 이름이 아니다 */
+    private static boolean prefWord(String word) {
+        return Stream.of(STORE, TOILET, FLAT, HILL, SIDEWALK, LIT, RIVER).anyMatch(p -> p.matcher(word).find());
     }
 
     private static String clean(String token) {
@@ -302,6 +380,22 @@ final class SentenceRules {
         if (wants(LIT, text) || NOT_DARK.matcher(text).find()) {
             p.add(Pref.LIT);
         }
+        return p;
+    }
+
+    /**
+     * 부정하며만 말한 원하는 길("화장실 없어도 돼"의 화장실, "평지 말고"의 평지). Jev가 이것을 켜거나 추천하지 못하게 한다.
+     * 오르막 부정은 평지로 읽어(keywordPrefs) 오르막은 반대 규칙으로 막힌다
+     */
+    static Set<Pref> refusedPrefs(String text) {
+        Set<Pref> p = EnumSet.noneOf(Pref.class);
+        Map.of(Pref.FLAT, FLAT, Pref.SIDEWALK, SIDEWALK, Pref.STORE_ON_ROUTE, STORE, Pref.TOILET_ON_ROUTE, TOILET,
+                        Pref.RIVER, RIVER, Pref.PARK, PARK, Pref.LIT, LIT)
+                .forEach((pref, word) -> {
+                    if (refuses(word, text) && !wants(word, text)) {
+                        p.add(pref);
+                    }
+                });
         return p;
     }
 

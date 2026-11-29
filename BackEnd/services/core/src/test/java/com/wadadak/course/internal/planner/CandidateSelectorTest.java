@@ -173,12 +173,40 @@ class CandidateSelectorTest {
         when(spotHeights.ascentMeters(hill)).thenReturn(120);
         when(spotHeights.ascentMeters(flat)).thenReturn(10);
 
-        // 오르막 1km당 24m · 2m: 평지는 −48 · −4, 오르막은 +48 · +4
+        // 오르막 1km당 24m · 2m: 평지는 덜 오르는 쪽이 1, 오르막은 많이 오르는 쪽이 1
         assertThat(select(Shape.LOOP, 5_000, List.of(path(hill), path(flat)), Set.of(Pref.FLAT)).candidates())
                 .extracting(PlanCandidate::ascentMeters).containsExactly(10, 120);
         Selection hilly = select(Shape.LOOP, 5_000, List.of(path(flat), path(hill)), Set.of(Pref.HILLY));
         assertThat(hilly.candidates().getFirst().ascentMeters()).isEqualTo(120);
         assertThat(hilly.notApplied()).isEmpty();
+    }
+
+    /**
+     * 원하는 길은 모두 같은 비중이다. 평지 · 편의점 · 강변을 원하면 둘을 채운 후보가 편의점 하나만 채운 후보보다 앞이다.
+     * 고정 가중치(편의점 없음 −50)였을 때는 편의점 있는 언덕길이 앞이었다
+     */
+    @Test
+    void everyWantedConditionWeighsTheSame() {
+        GeoPoint base = new GeoPoint(35.90, 128.10);
+        List<GeoPoint> flatRiver = square(base, 0);
+        List<GeoPoint> hillStore = square(destination(base, 3_000, 90), 0);
+        when(spotHeights.available()).thenReturn(true);
+        when(spotHeights.ascentMeters(flatRiver)).thenReturn(10);
+        when(spotHeights.ascentMeters(hillStore)).thenReturn(50);
+        when(layers.available(any())).thenReturn(true);
+        when(layers.ratio(Layer.RIVER, flatRiver)).thenReturn(0.8);
+        when(layers.ratio(Layer.RIVER, hillStore)).thenReturn(0.1);
+        when(layers.ratio(eq(Layer.SIDEWALK), any())).thenReturn(0.5);
+        when(layers.ratio(eq(Layer.LAMPS), any())).thenReturn(0.3);
+        Function<LineString, PoiCounts> pois = line -> line.getCoordinates()[0].y == hillStore.getFirst().lat()
+                ? new PoiCounts(2, 0) : new PoiCounts(0, 0);
+
+        Selection result = selector.select(Shape.LOOP, 5_000, List.of(path(hillStore), path(flatRiver)),
+                Set.of(Pref.FLAT, Pref.STORE_ON_ROUTE, Pref.RIVER), pois);
+
+        assertThat(result.candidates()).extracting(PlanCandidate::riverRatio).containsExactly(0.8, 0.1);
+        // 점수: 되돌아감(같음) 1 + 평지 1 + 편의점 0 + 강변 1 = 3, 언덕길 1 + 0 + 1 + 0 = 2
+        assertThat(result.paths()).extracting(PathLog::score).containsExactly(2.0, 3.0);
     }
 
     @Test
@@ -204,7 +232,7 @@ class CandidateSelectorTest {
         when(layers.ratio(eq(Layer.SIDEWALK), any())).thenReturn(0.5);
         when(layers.ratio(eq(Layer.LAMPS), any())).thenReturn(0.0);
 
-        // 강변 +30×0.8 · +30×0.1. 인도는 둘이 같아 순위를 바꾸지 않는다
+        // 강변 0.8 쪽이 1 · 0.1 쪽이 0. 인도는 둘이 같아 순위를 바꾸지 않는다
         Selection result = select(Shape.LOOP, 5_000, List.of(path(inland), path(riverside)), Set.of(Pref.RIVER, Pref.SIDEWALK, Pref.LIT));
 
         assertThat(result.candidates()).extracting(PlanCandidate::riverRatio).containsExactly(0.8, 0.1);

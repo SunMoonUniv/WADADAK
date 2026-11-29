@@ -115,7 +115,7 @@ class PlannerServiceTest {
         when(placeSearch.search("아산역", campus)).thenReturn(List.of(new PlaceHit("아산역", station, false)));
 
         PlanResult result = service.plan(MEMBER, new PlanRequest(new PlanForm(new Start(StartKind.PLACE, " 선문대 "),
-                Shape.POINT_TO_POINT, "아산역", null, null, null, Set.of(), null, null), HERE, null));
+                Shape.POINT_TO_POINT, "아산역", null, null, null, Set.of(), null, null, null), HERE, null));
 
         assertThat(result.startName()).isEqualTo("선문대학교");
         verify(generator).generate(eq(Shape.POINT_TO_POINT), eq(campus), eq(station), eq(null), any(), eq(NOW.plusSeconds(10)));
@@ -136,7 +136,7 @@ class PlannerServiceTest {
     @Test
     void placeNotFoundIsNotCounted() {
         PlanResult result = service.plan(MEMBER, new PlanRequest(new PlanForm(new Start(StartKind.PLACE, "없는 곳"),
-                Shape.LOOP, null, null, 5_000, null, Set.of(), null, null), HERE, null));
+                Shape.LOOP, null, null, 5_000, null, Set.of(), null, null, null), HERE, null));
 
         assertThat(result.reason()).isEqualTo(PlanReason.PLACE_NOT_FOUND);
         assertThat(result.message()).isEqualTo("'없는 곳'을 찾지 못했어요. 이름을 다시 확인해 주세요.");
@@ -148,7 +148,7 @@ class PlannerServiceTest {
         when(placeSearch.search(eq("한강"), any())).thenReturn(List.of(new PlaceHit("한강", destination(HERE, 80_000, 0), false)));
 
         PlanResult result = service.plan(MEMBER, new PlanRequest(new PlanForm(new Start(StartKind.CURRENT, null),
-                Shape.VIA, null, "한강", 5_000, null, Set.of(), null, null), HERE, null));
+                Shape.VIA, null, "한강", 5_000, null, Set.of(), null, null, null), HERE, null));
 
         assertThat(result.reason()).isEqualTo(PlanReason.PLACE_TOO_FAR);
         assertThat(result.message()).isEqualTo("한강은 현재 위치에서 약 80km 떨어져 있어요. 가까운 곳을 골라 주세요.");
@@ -255,12 +255,12 @@ class PlannerServiceTest {
     }
 
     private static PlanRequest current(Shape shape, int distanceM) {
-        return new PlanRequest(new PlanForm(new Start(StartKind.CURRENT, null), shape, null, null, distanceM, null, Set.of(), null, null),
+        return new PlanRequest(new PlanForm(new Start(StartKind.CURRENT, null), shape, null, null, distanceM, null, Set.of(), null, null, null),
                 HERE, null);
     }
 
     private static PlanForm loopFor(int minutes) {
-        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, null, minutes, Set.of(), null, null);
+        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, null, minutes, Set.of(), null, null, null);
     }
 
     private static PlanCandidate candidate(PoiCounts pois) {

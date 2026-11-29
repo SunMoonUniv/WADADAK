@@ -21,6 +21,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -28,9 +29,11 @@ import java.util.function.Function;
  * 후보 경로를 거르고 순위를 매겨 최대 3개를 고른다(정책 B3-A03). 기준은 검증 스크립트 {@code e2e.py}와 같다.
  * <ol>
  *     <li>1~100km 밖을 뺀다. 한 바퀴는 목표 ±5% · 되돌아감 20% 이하, 왕복은 목표 ±10%만 남긴다</li>
- *     <li>점수 = −30×되돌아감. 큰길 피하기 −30×큰길 비율, 같은 길 반복 없이 −30×되돌아감 한 번 더, 편의점 · 화장실 들르기 1곳 이상 +10 ·
- *     없으면 −50, 평지 −2×(1km당 오르막 m) · 오르막 +2×(1km당 오르막 m), 인도 · 강변 · 밝은 길 +30×그 길의 비율.
- *     오르막이나 비율을 모르는 후보는 그 점수가 없다</li>
+ *     <li>점수 = 조건마다 통과한 후보들 안에서 가장 좋은 후보 1 · 가장 나쁜 후보 0으로 맞춘 값의 합. 조건은 늘 넣는 적은 되돌아감과
+ *     원하는 길(큰길 피하기: 큰길 비율이 낮을수록, 같은 길 반복 없이: 되돌아감이 적을수록, 편의점 · 화장실 들르기: 1곳 이상이면,
+ *     평지 · 오르막: 1km당 오르막이 적을수록 · 많을수록, 인도 · 강변 · 밝은 길: 그 길의 비율이 높을수록)이다.
+ *     원하는 길을 여러 개 말해도 모두 같은 비중이다(고정 가중치로는 편의점 없음 −50이 다른 조건을 덮었다).
+ *     후보끼리 값이 모두 같으면 순위를 바꾸지 않고, 값을 모르는 후보(오르막 · 비율 없음)는 가운데 0.5다</li>
  *     <li>점수순으로, 기존 활성 코스와 85% 이상 겹치거나 이미 고른 후보와 85% 이상 겹치면 건너뛴다(정책 공통 3과 같은 계산)</li>
  *     <li>고른 경로를 B3 입력점으로 줄인다: 2m, 500개를 넘으면 4m · 8m …</li>
  * </ol>
@@ -47,10 +50,6 @@ class CandidateSelector {
     static final double MAX_LOOP_RETRACE = 0.2;
     static final double ANCHOR_TOLERANCE_METERS = 2;
 
-    /** 평지 · 오르막 점수: 1km당 오르막 1m마다 */
-    static final double CLIMB_WEIGHT = 2;
-    /** 인도 · 강변 · 밝은 길 점수: 그 길의 비율(0~1)에 곱한다. 되돌아감 · 큰길과 같은 크기다 */
-    static final double LAYER_WEIGHT = 30;
 
     private final SimilarityChecker similarity;
     private final RouteService routeService;
@@ -89,9 +88,9 @@ class CandidateSelector {
             Double sidewalk = layers.ratio(Layer.SIDEWALK, path.points());
             Double river = layers.ratio(Layer.RIVER, path.points());
             Double lit = layers.ratio(Layer.LAMPS, path.points());
-            passed.add(new Scored(i, path, line, meters, retrace, arterial, counts, ascent, sidewalk, river, lit,
-                    score(wants, meters, retrace, arterial, counts, ascent) + layerScore(wants, sidewalk, river, lit)));
+            passed.add(new Scored(i, path, line, meters, retrace, arterial, counts, ascent, sidewalk, river, lit, 0));
         }
+        passed = withScores(passed, wants);
         passed.sort(Comparator.comparingDouble(Scored::score).reversed());
 
         List<Scored> picked = new ArrayList<>();
@@ -218,44 +217,45 @@ class CandidateSelector {
         };
     }
 
-    private static double score(Set<Pref> wants, int meters, double retrace, double arterial, PoiCounts pois, Integer ascent) {
-        double score = -30 * retrace;
-        if (wants.contains(Pref.AVOID_ARTERIAL)) {
-            score -= 30 * arterial;
-        }
-        if (wants.contains(Pref.NO_RETRACE)) {
-            score -= 30 * retrace;
-        }
-        if (wants.contains(Pref.STORE_ON_ROUTE)) {
-            score += pois.stores() > 0 ? 10 : -50;
-        }
-        if (wants.contains(Pref.TOILET_ON_ROUTE)) {
-            score += pois.toilets() > 0 ? 10 : -50;
-        }
-        if (ascent != null) {
-            double climbPerKm = ascent / (meters / 1000.0);
-            if (wants.contains(Pref.FLAT)) {
-                score -= CLIMB_WEIGHT * climbPerKm;
+    /**
+     * 조건마다 후보들 안에서 0~1로 맞춰 더한다(가장 좋은 후보 1). 조건은 늘 넣는 적은 되돌아감과 원하는 길이다.
+     * 값을 모르는 후보는 그 조건이 0.5, 후보끼리 값이 모두 같으면 모두 1이다
+     */
+    private static List<Scored> withScores(List<Scored> candidates, Set<Pref> wants) {
+        List<Function<Scored, Double>> goodness = new ArrayList<>();
+        goodness.add(c -> -c.retrace());
+        for (Pref p : wants) {
+            switch (p) {
+                case AVOID_ARTERIAL -> goodness.add(c -> -c.arterial());
+                case NO_RETRACE -> goodness.add(c -> -c.retrace());
+                case STORE_ON_ROUTE -> goodness.add(c -> c.pois().stores() > 0 ? 1.0 : 0.0);
+                case TOILET_ON_ROUTE -> goodness.add(c -> c.pois().toilets() > 0 ? 1.0 : 0.0);
+                case FLAT -> goodness.add(c -> c.ascent() == null ? null : -c.ascent() / (c.meters() / 1000.0));
+                case HILLY -> goodness.add(c -> c.ascent() == null ? null : c.ascent() / (c.meters() / 1000.0));
+                case SIDEWALK -> goodness.add(Scored::sidewalk);
+                case RIVER -> goodness.add(Scored::river);
+                case LIT -> goodness.add(Scored::lit);
+                case PARK -> {
+                    // 반영하지 않는다(notApplied)
+                }
             }
-            if (wants.contains(Pref.HILLY)) {
-                score += CLIMB_WEIGHT * climbPerKm;
+        }
+        double[] scores = new double[candidates.size()];
+        for (Function<Scored, Double> g : goodness) {
+            Double[] values = candidates.stream().map(g).toArray(Double[]::new);
+            double min = Arrays.stream(values).filter(Objects::nonNull).mapToDouble(Double::doubleValue).min().orElse(0);
+            double max = Arrays.stream(values).filter(Objects::nonNull).mapToDouble(Double::doubleValue).max().orElse(0);
+            for (int i = 0; i < values.length; i++) {
+                scores[i] += values[i] == null ? 0.5 : max == min ? 1 : (values[i] - min) / (max - min);
             }
         }
-        return score;
-    }
-
-    private static double layerScore(Set<Pref> wants, Double sidewalk, Double river, Double lit) {
-        double score = 0;
-        if (wants.contains(Pref.SIDEWALK) && sidewalk != null) {
-            score += LAYER_WEIGHT * sidewalk;
+        List<Scored> scored = new ArrayList<>();
+        for (int i = 0; i < candidates.size(); i++) {
+            Scored c = candidates.get(i);
+            scored.add(new Scored(c.order(), c.path(), c.line(), c.meters(), c.retrace(), c.arterial(), c.pois(), c.ascent(),
+                    c.sidewalk(), c.river(), c.lit(), scores[i]));
         }
-        if (wants.contains(Pref.RIVER) && river != null) {
-            score += LAYER_WEIGHT * river;
-        }
-        if (wants.contains(Pref.LIT) && lit != null) {
-            score += LAYER_WEIGHT * lit;
-        }
-        return score;
+        return scored;
     }
 
     /** 어느 쪽 길이로 재도 85% 이상 겹치면 같은 후보로 본다 */

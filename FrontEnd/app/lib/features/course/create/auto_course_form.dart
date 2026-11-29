@@ -51,6 +51,13 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
   /// 사용자가 한 번이라도 누른 원하는 길. 추천 표시를 다시 하지 않는다.
   final Set<PlanPref> _touched = {};
 
+  /// 짐작한 장소(출발 · 도착 · 경유). 칩을 누르거나 칸에 직접 쓰면 더 보이지 않는다.
+  late final _placeHints = {
+    _place: widget.initial.placeSuggest?.start,
+    _end: widget.initial.placeSuggest?.end,
+    _via: widget.initial.placeSuggest?.via,
+  };
+
   /// 문장에서 읽은 시간이 칩에 없으면(예: 45분) 그 시간 칩을 하나 더 둔다.
   late final List<(String, PlanTarget)> _targets = [
     ...AutoCourseForm.targets,
@@ -164,6 +171,7 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
                         // 장소 이름을 쓰면 장소에서 출발한다.
                         onChanged: (_) => setState(() => _start = PlanStart.place),
                       ),
+                      ?_placeHint(_place, '혹시 이곳에서 출발하나요?', () => _start = PlanStart.place),
                     ],
                   ),
                   _group('모양', children: [
@@ -173,9 +181,15 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
                     ]),
                   ]),
                   if (_shape == PlanShape.pointToPoint)
-                    _group('도착', missing: _placeMissing, children: [_placeField(_end, '도착지 이름 검색')])
+                    _group('도착', missing: _placeMissing, children: [
+                      _placeField(_end, '도착지 이름 검색'),
+                      ?_placeHint(_end, '혹시 이곳까지 가나요?', () {}),
+                    ])
                   else if (_shape == PlanShape.via)
-                    _group('경유지', missing: _placeMissing, children: [_placeField(_via, '경유지 이름 검색')])
+                    _group('경유지', missing: _placeMissing, children: [
+                      _placeField(_via, '경유지 이름 검색'),
+                      ?_placeHint(_via, '혹시 이곳을 들르나요?', () {}),
+                    ])
                   else
                     _group('거리 · 시간', missing: _targetMissing, children: [
                       _chips([
@@ -223,6 +237,25 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
           ),
         ],
       );
+
+  /// 짐작한 장소 칩. 칸이 비어 있을 때만 보이고, 누르면 칸을 채운다.
+  Widget? _placeHint(TextEditingController field, String question, VoidCallback onPick) {
+    final name = _placeHints[field];
+    if (name == null || field.text.trim().isNotEmpty) return null;
+    return Wrap(
+      spacing: WdSpace.s8,
+      runSpacing: WdSpace.s4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(question, style: WdText.caption11.copyWith(color: WdColors.info)),
+        PlanSuggestChip(name, onTap: () => setState(() {
+              field.text = name;
+              _placeHints[field] = null;
+              onPick();
+            })),
+      ],
+    );
+  }
 
   Widget _placeField(TextEditingController controller, String hint) => WdTextField(
         controller: controller,
