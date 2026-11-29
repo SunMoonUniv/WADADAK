@@ -177,6 +177,35 @@ class SentenceParserTest {
         assertThat(form.prefer()).contains(Pref.TOILET_ON_ROUTE, Pref.LIT).doesNotContain(Pref.STORE_ON_ROUTE);
     }
 
+    /** 실기기에서 찾은 문장: 규칙이 부정한 화장실을 Jev가 0.89 · 0.95로 답해도 추천 · 켜기 하지 않는다 */
+    @Test
+    void jevCannotRevivePrefsTheSentenceRefused() {
+        Map<String, Answer> answers = new HashMap<>(RECORDED.get(1).answers());
+        answers.put("pref_toilet_on_route", new Answer(0.89, null, null));
+        answers.put("pref_store_on_route", new Answer(0.95, null, null));
+
+        PlanForm form = SentenceParser.form("화장실 없어도 돼, 편의점도 필요 없고 5km", Optional.of(new JevAnswers(answers)));
+
+        assertThat(form.prefer()).doesNotContain(Pref.TOILET_ON_ROUTE, Pref.STORE_ON_ROUTE);
+        assertThat(form.suggest()).doesNotContain(Pref.TOILET_ON_ROUTE, Pref.STORE_ON_ROUTE);
+        assertThat(SentenceRules.refusedPrefs("화장실 없어도 돼, 편의점도 필요 없고 5km"))
+                .containsExactlyInAnyOrder(Pref.TOILET_ON_ROUTE, Pref.STORE_ON_ROUTE);
+        assertThat(SentenceRules.refusedPrefs("화장실 없으면 안 돼 5km")).isEmpty();
+    }
+
+    /** 실기기에서 찾은 문장: Jev 출발이 반반이고 끝 단어가 원하는 길("편의점")이면 현재 위치에서 출발한다 */
+    @Test
+    void halfSureJevStartFallsBackToRules() {
+        Map<String, Answer> answers = new HashMap<>(RECORDED.get(1).answers());
+        answers.put("start", new Answer(null, "named_place", Map.of("named_place", 0.5, "current_location", 0.5)));
+
+        PlanForm form = SentenceParser.form("5~7km 평지 편의점", Optional.of(new JevAnswers(answers)));
+
+        assertThat(form.start()).isEqualTo(new Start(StartKind.CURRENT, null));
+        assertThat(form.distanceM()).isEqualTo(6_000);
+        assertThat(form.prefer()).contains(Pref.FLAT, Pref.STORE_ON_ROUTE);
+    }
+
     /** Jev가 장소라는데 이름을 못 읽으면 장소 칸을 비운다(사용자가 채움) */
     @Test
     void jevPlaceWithoutNameLeavesTheNameEmpty() {

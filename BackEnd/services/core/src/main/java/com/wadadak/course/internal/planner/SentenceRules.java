@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * 문장 → 폼의 규칙 부분(B3 자동 생성 문장 입력). 숫자 · 장소 이름 · 분명한 단어만 읽고, 놓친 칸은 Jev가 보충한다({@link SentenceParser}).
@@ -178,8 +179,8 @@ final class SentenceRules {
                 if (NEAR.contains(w)) {
                     continue;
                 }
-                // "5km 아산역까지"의 "아산역까지"는 도착이다
-                if (verbish(w) || hasDigit(w) || NOT_PLACE.contains(w) || END.matcher(w).find()) {
+                // "5km 아산역까지"의 "아산역까지"는 도착이다. "5km 평지 편의점"의 "편의점"은 원하는 길이다
+                if (verbish(w) || hasDigit(w) || NOT_PLACE.contains(w) || END.matcher(w).find() || prefWord(w)) {
                     break;
                 }
                 tail.add(w);
@@ -202,6 +203,11 @@ final class SentenceRules {
                     .findFirst().orElse(null);
         }
         return new Spans(start, end, via);
+    }
+
+    /** 원하는 길을 말하는 단어(편의점 · 화장실 · 평지 · 언덕 · 인도 · 가로등 …). 장소 이름이 아니다 */
+    private static boolean prefWord(String word) {
+        return Stream.of(STORE, TOILET, FLAT, HILL, SIDEWALK, LIT).anyMatch(p -> p.matcher(word).find());
     }
 
     private static String clean(String token) {
@@ -312,6 +318,22 @@ final class SentenceRules {
         if (wants(LIT, text) || NOT_DARK.matcher(text).find()) {
             p.add(Pref.LIT);
         }
+        return p;
+    }
+
+    /**
+     * 부정하며만 말한 원하는 길("화장실 없어도 돼"의 화장실, "평지 말고"의 평지). Jev가 이것을 켜거나 추천하지 못하게 한다.
+     * 오르막 부정은 평지로 읽어(keywordPrefs) 오르막은 반대 규칙으로 막힌다
+     */
+    static Set<Pref> refusedPrefs(String text) {
+        Set<Pref> p = EnumSet.noneOf(Pref.class);
+        Map.of(Pref.FLAT, FLAT, Pref.SIDEWALK, SIDEWALK, Pref.STORE_ON_ROUTE, STORE, Pref.TOILET_ON_ROUTE, TOILET,
+                        Pref.RIVER, RIVER, Pref.PARK, PARK, Pref.LIT, LIT)
+                .forEach((pref, word) -> {
+                    if (refuses(word, text) && !wants(word, text)) {
+                        p.add(pref);
+                    }
+                });
         return p;
     }
 

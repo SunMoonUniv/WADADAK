@@ -168,6 +168,7 @@ class SentenceRulesTest {
         assertThat(SentenceRules.spans("5km 쯤 달리기").start()).isNull();
         assertThat(SentenceRules.spans("편의점 안 들러도 돼").start()).isNull();
         assertThat(SentenceRules.spans("5km 아산역까지").start()).isNull();
+        assertThat(SentenceRules.spans("5~7km 평지 편의점").start()).isNull();
         // 경유는 1곳만 쓴다. 둘째 경유지(탕정역)도 출발이 아니다
         Spans twoStops = SentenceRules.spans("선문대 찍고 탕정역 들러서 돌아오기");
         assertThat(twoStops.start()).isNull();

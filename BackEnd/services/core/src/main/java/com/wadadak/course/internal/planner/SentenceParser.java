@@ -23,7 +23,7 @@ import java.util.Set;
  * <p>합치는 규칙(시험 문장 75개에서 출발 · 모양 · 선호 모두 맞음 0.87, {@code form_hybrid.py}):
  * <ul>
  *     <li>거리 · 시간 · 장소 이름: 규칙만</li>
- *     <li>출발: Jev 선택. Jev가 없으면 장소 이름을 읽었을 때 PLACE</li>
+ *     <li>출발: Jev 확신 {@value #JEV_START} 이상이면 Jev 선택. Jev가 없거나 반반이면 장소 이름을 읽었을 때 PLACE</li>
  *     <li>모양: 규칙 단어가 있으면 그것, 없으면 Jev 확신 0.8 이상일 때 Jev, 아니면 LOOP</li>
  *     <li>선호: 규칙 ∪ Jev 0.9 이상. Jev만 쓰면 장소 이름만 보고 선호를 붙이는 일이 많아 문턱을 높였다.
  *     규칙이 읽은 선호도 Jev가 {@value #JEV_VETO} 미만이면 뺀다. 시험 문장에서 Jev 0.3 미만 330칸은 모두 정답이 아니었고,
@@ -44,6 +44,8 @@ class SentenceParser {
     static final double JEV_ADD = 0.9;
     /** Jev가 이 값 이상 {@link #JEV_ADD} 미만이면 켜지 않고 추천만 한다 */
     static final double JEV_SUGGEST = 0.8;
+    /** 출발: Jev 확신이 이 값 이상일 때만 Jev 선택, 아니면 규칙 */
+    static final double JEV_START = 0.6;
     /** 규칙이 읽은 선호를 Jev가 이 값 미만으로 답하면 뺀다 */
     static final double JEV_VETO = 0.2;
 
@@ -77,7 +79,9 @@ class SentenceParser {
     static PlanForm form(String text, Optional<JevAnswers> jev) {
         Numbers numbers = SentenceRules.numbers(text);
         Spans spans = SentenceRules.spans(text);
-        boolean fromPlace = jev.map(a -> a.choice("start").equals("named_place")).orElse(spans.start() != null);
+        // Jev가 반반(예: "5km 평지 편의점" 0.5 · 0.5)이면 규칙이 장소 이름을 읽었는지로 정한다
+        boolean fromPlace = jev.filter(a -> a.confidence("start") >= JEV_START)
+                .map(a -> a.choice("start").equals("named_place")).orElse(spans.start() != null);
         // Jev는 장소라는데 이름을 못 읽었으면 장소 칸을 비워 사용자가 채우게 한다
         Start start = fromPlace ? new Start(StartKind.PLACE, spans.start()) : new Start(StartKind.CURRENT, null);
 
@@ -88,17 +92,20 @@ class SentenceParser {
 
         Set<Pref> prefer = SentenceRules.keywordPrefs(text);
         Set<Pref> suggest = EnumSet.noneOf(Pref.class);
+        // "화장실 없어도 돼"처럼 부정하며만 말한 것은 Jev가 켜거나 추천하지 못한다(실기기: 화장실 Jev 0.89가 추천으로 떴다)
+        Set<Pref> refused = SentenceRules.refusedPrefs(text);
         jev.ifPresent(a -> {
             // 규칙이 읽었어도 Jev가 아니라고 하면 뺀다. 규칙이 못 잡은 부정 대비
             prefer.removeIf(p -> a.asked(question(p)) && a.noul(question(p)) < JEV_VETO);
             Set<Pref> rules = EnumSet.copyOf(prefer);
             for (Pref p : Pref.values()) {
                 // 규칙이 평지(예: "오르막 아닌")를 읽었으면 Jev가 오르막을 붙이지 못한다. 반대도 같다
-                if (a.noul(question(p)) >= JEV_ADD && !rules.contains(opposite(p))) {
+                if (a.noul(question(p)) >= JEV_ADD && !rules.contains(opposite(p)) && !refused.contains(p)) {
                     prefer.add(p);
                 }
             }
             suggest.addAll(suggestions(a, prefer));
+            suggest.removeAll(refused);
         });
 
         return new PlanForm(start, shape,
