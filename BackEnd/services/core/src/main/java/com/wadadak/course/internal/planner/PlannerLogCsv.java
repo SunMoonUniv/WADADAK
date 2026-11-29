@@ -59,10 +59,11 @@ final class PlannerLogCsv {
         List<String> h = new ArrayList<>(List.of("찾기 ID", "문장 시각", "사용자", "문장",
                 "Jev", "Jev 코스 관련(%)", "Jev 모양", "Jev 모양(%)", "Jev 출발", "Jev 출발(%)", "Jev 원하는 길(50% 이상)"));
         FORM_LABELS.forEach(l -> h.add("채운 폼 " + l));
+        h.add("채운 폼 추천");
         h.add("채우기(ms)");
         h.add("코스 찾기 시각");
         FORM_LABELS.forEach(l -> h.add("보낸 폼 " + l));
-        h.addAll(List.of("폼 수정", "바뀐 칸", "목표 거리(km)", "결과", "후보 수", "등록", "등록한 후보 순위", "만든 경로 수", "조건 통과 수"));
+        h.addAll(List.of("폼 수정", "바뀐 칸", "받아들인 추천", "목표 거리(km)", "결과", "후보 수", "등록", "등록한 후보 순위", "만든 경로 수", "조건 통과 수"));
         // 만든 경로가 어떻게 됐는지 개수(경로 CSV를 열지 않고 논문 집계를 하게)
         for (Fate fate : Fate.values()) {
             h.add(FATE.get(fate.name()) + "(개)");
@@ -101,6 +102,8 @@ final class PlannerLogCsv {
 
         List<String> parsed = form(parsedForm);
         row.addAll(parsed);
+        List<String> suggested = prefs(parsedForm, "suggest");
+        row.add(String.join(" · ", suggested));
         row.add(number(parseMs));
         row.add(blank(plannedAt));
         List<String> sent = form(sentForm);
@@ -117,6 +120,9 @@ final class PlannerLogCsv {
         }
         row.add(parsedForm == null || sentForm == null ? "" : changes.isEmpty() ? "아니오" : "예");
         row.add(String.join(" / ", changes));
+        // 받아들인 추천: 추천한 것 중 사용자가 켜서 보낸 것. 추천이 있었고 찾기까지 했을 때만 "없음"
+        List<String> accepted = suggested.stream().filter(prefs(sentForm, "prefer")::contains).toList();
+        row.add(suggested.isEmpty() || sentForm == null ? "" : accepted.isEmpty() ? "없음" : String.join(" · ", accepted));
 
         row.add(km(targetMeters == null ? null : targetMeters.doubleValue()));
         row.add(candidateCount == null ? "" : candidateCount > 0 ? "후보 있음" : REASON.getOrDefault(reason, blank(reason)));
@@ -216,13 +222,17 @@ final class PlannerLogCsv {
         // 편도는 도착지, 경유는 경유지. 둘 다 없으면(한 바퀴 · 왕복) 빈칸
         String place = text(f, "endQuery");
         cells.set(4, blank(place != null ? place : text(f, "viaQuery")));
-        JsonNode prefer = f.get("prefer");
-        if (prefer != null && prefer.isArray()) {
-            // 순서가 달라도 같은 조건이라 이름순으로 적는다(바뀐 칸 비교도 같아진다)
-            cells.set(5, String.join(" · ", prefer.valueStream()
-                    .map(p -> PREF.getOrDefault(p.asString().toLowerCase(), p.asString())).sorted().toList()));
-        }
+        cells.set(5, String.join(" · ", prefs(f, "prefer")));
         return cells;
+    }
+
+    /** 폼의 원하는 길 칸(prefer · suggest)을 이름으로. 순서가 달라도 같은 조건이라 이름순(바뀐 칸 비교도 같아진다) */
+    private static List<String> prefs(JsonNode f, String field) {
+        JsonNode prefs = f == null ? null : f.get(field);
+        if (prefs == null || !prefs.isArray()) {
+            return List.of();
+        }
+        return prefs.valueStream().map(p -> PREF.getOrDefault(p.asString().toLowerCase(), p.asString())).sorted().toList();
     }
 
     /** Jev가 50% 이상으로 본 원하는 길. 확률 높은 순: "평지 90% · 큰길 피하기 59%" */

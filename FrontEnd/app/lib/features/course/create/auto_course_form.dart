@@ -9,6 +9,7 @@ typedef PlanTarget = ({int? distanceM, int? durationMin});
 /// B3 `자동 생성` 조건 폼(Figma A7 · A7-1 · A7-2).
 ///
 /// 문장으로 채운 조건([request]가 있음, A7-1)이면 위에 그 문장을 두고, 비어 있는 필수 칸 옆에 `골라 주세요`를 단다.
+/// 서버가 짐작만 한 원하는 길([PlanForm.suggest])은 꺼진 채로 추천 칩으로 보인다. 누르면 켜지고, 한 번 누르면 추천 표시는 사라진다.
 /// 필수 칸을 다 채우기 전에는 `코스 찾기`를 누를 수 없다. 편도 · 경유는 거리 · 시간 대신 도착지 · 경유지 칸이 열린다.
 class AutoCourseForm extends StatefulWidget {
   const AutoCourseForm({super.key, required this.initial, required this.onSubmit, this.request, this.notice});
@@ -46,6 +47,9 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
   late final _end = TextEditingController(text: widget.initial.endQuery);
   late final _via = TextEditingController(text: widget.initial.viaQuery);
   late final Set<PlanPref> _prefer = {...widget.initial.prefer};
+
+  /// 사용자가 한 번이라도 누른 원하는 길. 추천 표시를 다시 하지 않는다.
+  final Set<PlanPref> _touched = {};
 
   /// 문장에서 읽은 시간이 칩에 없으면(예: 45분) 그 시간 칩을 하나 더 둔다.
   late final List<(String, PlanTarget)> _targets = [
@@ -97,11 +101,22 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
 
   /// 평지와 오르막은 하나만 고른다.
   void _toggle(PlanPref pref) {
+    _touched.add(pref);
     if (_prefer.remove(pref)) return;
     _prefer
       ..add(pref)
-      ..remove(switch (pref) { PlanPref.flat => PlanPref.hilly, PlanPref.hilly => PlanPref.flat, _ => null });
+      ..remove(_opposite(pref));
   }
+
+  static PlanPref? _opposite(PlanPref pref) =>
+      switch (pref) { PlanPref.flat => PlanPref.hilly, PlanPref.hilly => PlanPref.flat, _ => null };
+
+  /// 추천 칩으로 보일지: 서버가 추천했고, 아직 누르지 않았고, 그것도 반대도 켜져 있지 않다.
+  bool _suggested(PlanPref pref) =>
+      widget.initial.suggest.contains(pref) &&
+      !_touched.contains(pref) &&
+      !_prefer.contains(pref) &&
+      !_prefer.contains(_opposite(pref));
 
   void _submit() {
     final target = _chosenTarget;
@@ -186,8 +201,14 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
                   _group('원하는 길', children: [
                     _chips([
                       for (final pref in PlanPref.supported)
-                        WdFilterChip(pref.label, selected: _prefer.contains(pref), onTap: () => setState(() => _toggle(pref))),
+                        if (_suggested(pref))
+                          PlanSuggestChip(pref.label, onTap: () => setState(() => _toggle(pref)))
+                        else
+                          WdFilterChip(pref.label, selected: _prefer.contains(pref), onTap: () => setState(() => _toggle(pref))),
                     ]),
+                    if (PlanPref.supported.any(_suggested))
+                      Text('✨ 표시는 문장으로 짐작한 조건이에요. 맞으면 눌러 주세요.',
+                          style: WdText.caption11.copyWith(color: WdColors.info)),
                   ]),
                 ],
               ),
@@ -229,6 +250,35 @@ class _AutoCourseFormState extends State<AutoCourseForm> {
 
   Widget _chips(List<Widget> chips) => Wrap(spacing: WdSpace.s8, runSpacing: WdSpace.s8, children: chips);
 
+}
+
+/// 문장으로 짐작한 원하는 길(Figma 자동 생성 / Suggest chip). 꺼진 칩과 같은 크기에 파란 테두리 · ✨를 붙인다.
+/// 누르면 보통 칩으로 켜진다.
+class PlanSuggestChip extends StatelessWidget {
+  const PlanSuggestChip(this.label, {super.key, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: false,
+        label: '$label 추천',
+        excludeSemantics: true,
+        child: WdSurface(
+          color: WdColors.infoBg,
+          radius: WdRadius.full,
+          height: 30,
+          border: const BorderSide(color: WdColors.info),
+          padding: const EdgeInsets.symmetric(horizontal: WdSpace.s8),
+          onTap: onTap,
+          child: Center(
+            widthFactor: 1,
+            child: Text('✨ $label', style: WdText.ko12Medium.copyWith(color: WdColors.info)),
+          ),
+        ),
+      );
 }
 
 /// 사용자가 보낸 문장(Figma AI / Request bubble). 오른쪽에 둔다.

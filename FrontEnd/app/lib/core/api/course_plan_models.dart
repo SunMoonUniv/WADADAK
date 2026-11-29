@@ -68,6 +68,7 @@ class PlanForm {
     this.distanceM,
     this.durationMin,
     this.prefer = const {},
+    this.suggest = const {},
     this.message,
   });
 
@@ -82,6 +83,7 @@ class PlanForm {
       distanceM: json['distanceM'] as int?,
       durationMin: json['durationMin'] as int?,
       prefer: {for (final pref in json['prefer'] as List? ?? const []) ?PlanPref.fromApi(pref as String)},
+      suggest: {for (final pref in json['suggest'] as List? ?? const []) ?PlanPref.fromApi(pref as String)},
       message: json['message'] as String?,
     );
   }
@@ -105,6 +107,9 @@ class PlanForm {
   final int? durationMin;
   final Set<PlanPref> prefer;
 
+  /// 문장으로 짐작한 원하는 길(A7-1). 꺼진 칩에 추천 표시만 하고 보내지 않는다. 사용자가 누른 것만 [prefer]로 간다.
+  final Set<PlanPref> suggest;
+
   /// 코스와 관련 없는 문장이면 안내 문구(A1). 이때 다른 칸은 비어 있다.
   final String? message;
 
@@ -117,6 +122,7 @@ class PlanForm {
         distanceM: distanceM,
         durationMin: durationMin,
         prefer: prefer,
+        suggest: suggest,
       );
 
   /// 모양에 쓰지 않는 칸은 보내지 않는다(편도 · 경유의 거리 등).

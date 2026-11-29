@@ -204,6 +204,55 @@ void main() {
     expect(sent[1], isNot(first.anchorPoints[1]));
   });
 
+  testWidgets('a guessed preference shows as a suggestion chip, off until tapped (A7-1)', (tester) async {
+    courses.parsed = const PlanForm(
+      start: PlanStart.current,
+      shape: PlanShape.loop,
+      distanceM: 7000,
+      suggest: {PlanPref.storeOnRoute, PlanPref.hilly},
+    );
+    courses.planned = PlanResult(candidates: [first]);
+    await openAuto(tester);
+    await tester.enterText(find.byType(TextField), '목 마르면 음료 살 수 있는 데 지나가게 7킬로');
+    await tester.pump();
+    await tap(tester, find.text('조건 자동 채우기'));
+
+    expect(find.text('✨ 편의점 들르기'), findsOneWidget);
+    expect(find.text('✨ 오르막'), findsOneWidget);
+    expect(find.text('✨ 표시는 문장으로 짐작한 조건이에요. 맞으면 눌러 주세요.'), findsOneWidget);
+    // 누르면 보통 칩으로 켜진다. 평지를 고르면 반대인 오르막 추천은 사라진다
+    await tap(tester, find.text('✨ 편의점 들르기'));
+    expect(find.text('✨ 편의점 들르기'), findsNothing);
+    await tap(tester, find.text('평지'));
+    expect(find.text('✨ 오르막'), findsNothing);
+    expect(find.text('✨ 표시는 문장으로 짐작한 조건이에요. 맞으면 눌러 주세요.'), findsNothing);
+    // 끈 추천은 다시 추천으로 돌아오지 않는다
+    await tap(tester, find.text('편의점 들르기'));
+    expect(find.text('✨ 편의점 들르기'), findsNothing);
+    await tap(tester, find.text('편의점 들르기'));
+    await tap(tester, find.text('코스 찾기'));
+
+    expect(courses.plans.single.form.prefer, {PlanPref.storeOnRoute, PlanPref.flat});
+  });
+
+  testWidgets('suggestions left alone are not sent (A7-1)', (tester) async {
+    courses.parsed = const PlanForm(
+      start: PlanStart.current,
+      shape: PlanShape.loop,
+      distanceM: 5000,
+      prefer: {PlanPref.avoidArterial},
+      suggest: {PlanPref.noRetrace},
+    );
+    courses.planned = PlanResult(candidates: [first]);
+    await openAuto(tester);
+    await tester.enterText(find.byType(TextField), '5km 큰길 피해서');
+    await tester.pump();
+    await tap(tester, find.text('조건 자동 채우기'));
+    await tap(tester, find.text('코스 찾기'));
+
+    expect(courses.plans.single.form.prefer, {PlanPref.avoidArterial});
+  });
+
   testWidgets('direct conditions: point to point asks for the end place instead of a distance (A7 · A7-2)',
       (tester) async {
     courses.planned = PlanResult(candidates: [first]);

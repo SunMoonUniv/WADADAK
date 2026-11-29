@@ -50,6 +50,38 @@ class SentenceParserTest {
         assertThat(allOk).as("%d/%d", allOk, requests.size()).isGreaterThanOrEqualTo(58);
     }
 
+    /** 추천(Jev 0.8~0.9): 시험 문장에서 10개 중 4개가 정답. 켠 선호와 겹치지 않고 반영하는 선호만 */
+    @Test
+    void suggestsFewPrefsOftenRight() {
+        int suggested = 0;
+        int right = 0;
+        for (Sentence s : SentenceRulesTest.courseRequests()) {
+            PlanForm f = SentenceParser.form(s.text(), jev(s));
+            assertThat(f.suggest()).as(s.id() + " " + s.text()).noneMatch(f.prefer()::contains);
+            assertThat(Pref.SUPPORTED).containsAll(f.suggest());
+            suggested += f.suggest().size();
+            right += (int) f.suggest().stream().filter(s.prefer()::contains).count();
+        }
+
+        assertThat(suggested).isLessThanOrEqualTo(10);
+        assertThat(right).isGreaterThanOrEqualTo(4);
+    }
+
+    /** 켠 선호의 반대는 추천하지 않는다. 평지 · 오르막이 둘 다 추천 구간이면 높은 쪽만. Jev가 없으면 추천도 없다 */
+    @Test
+    void suggestionsNeverContradict() {
+        Map<String, Answer> answers = new HashMap<>(RECORDED.get(1).answers());
+        answers.put("pref_flat", new Answer(0.82, null, null));
+        answers.put("pref_hilly", new Answer(0.86, null, null));
+        answers.put("pref_store_on_route", new Answer(0.85, null, null));
+
+        assertThat(SentenceParser.form("5km 코스", Optional.of(new JevAnswers(answers))).suggest())
+                .containsExactlyInAnyOrder(Pref.HILLY, Pref.STORE_ON_ROUTE);
+        assertThat(SentenceParser.form("평지로 5km", Optional.of(new JevAnswers(answers))).suggest())
+                .containsExactly(Pref.STORE_ON_ROUTE);
+        assertThat(SentenceParser.form("5km 코스", Optional.empty()).suggest()).isEmpty();
+    }
+
     /** 무관 요청 구분. 시험 보고 0.99(74/75) */
     @Test
     void tellsOffTopicSentences() {
@@ -98,7 +130,7 @@ class SentenceParserTest {
         PlanForm form = SentenceParser.fill("선문대에서 큰길 피해서 한 바퀴", Optional.empty());
 
         assertThat(form).isEqualTo(new PlanForm(new Start(StartKind.PLACE, "선문대"), Shape.LOOP, null, null, null, null,
-                Set.of(Pref.AVOID_ARTERIAL), null));
+                Set.of(Pref.AVOID_ARTERIAL), Set.of(), null));
     }
 
     @Test
@@ -131,6 +163,18 @@ class SentenceParserTest {
         PlanForm form = SentenceParser.form("오르막아닌 5km 코스", Optional.of(new JevAnswers(answers)));
 
         assertThat(form.prefer()).contains(Pref.FLAT).doesNotContain(Pref.HILLY);
+    }
+
+    /** 규칙이 읽은 선호도 Jev가 아니라고 하면(0.2 미만) 뺀다. 묻지 않은 밝은 길은 빼지 않는다 */
+    @Test
+    void jevVetoesRulePrefs() {
+        Map<String, Answer> answers = new HashMap<>(RECORDED.get(1).answers());
+        answers.put("pref_store_on_route", new Answer(0.05, null, null));
+        answers.put("pref_toilet_on_route", new Answer(0.25, null, null));
+
+        PlanForm form = SentenceParser.form("편의점은 패스, 화장실 있고 가로등 있는 5km", Optional.of(new JevAnswers(answers)));
+
+        assertThat(form.prefer()).contains(Pref.TOILET_ON_ROUTE, Pref.LIT).doesNotContain(Pref.STORE_ON_ROUTE);
     }
 
     /** Jev가 장소라는데 이름을 못 읽으면 장소 칸을 비운다(사용자가 채움) */
