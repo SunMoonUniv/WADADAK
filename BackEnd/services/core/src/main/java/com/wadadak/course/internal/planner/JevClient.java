@@ -20,6 +20,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,6 +38,20 @@ import java.util.Optional;
 class JevClient {
 
     static final String PATH = "/v1/systemone";
+
+    /**
+     * 장소 질문(보기는 문장마다 만든다). 시험(규칙이 본 적 없는 문장 30개, {@code form_places_holdout.py})에서 쓴 문구 그대로다.
+     * 바꾸면 다시 시험한다
+     */
+    static final Map<String, String> PLACE_QUESTIONS = Map.of(
+            "start_place", "Which of these is the place where the running route in `request` starts or the area it is in? "
+                    + "Choose none if the user names no place to start from (here, home, my neighborhood, nearby, or no place).",
+            "end_place", "Which of these is the destination where a one-way route in `request` ends (…까지, to …)? "
+                    + "Choose none if the route returns to the start or no destination is named.",
+            "via_place", "Which of these is a stop the route in `request` goes to and then comes back from "
+                    + "(…찍고, …들러, 거쳐, turnaround at a named landmark)? Choose none if there is no such stop.");
+    private static final Map<String, String> PLACE_NONE = Map.of(
+            "start_place", "no named start place", "end_place", "no destination", "via_place", "no stop");
 
     private final RestClient rest;
     private final String apiKey;
@@ -67,15 +83,35 @@ class JevClient {
     }
 
     Optional<JevAnswers> ask(String text) {
+        return ask(text, List.of());
+    }
+
+    /**
+     * @param places 장소 후보({@link SentenceRules#placeCandidates}). 있으면 출발 · 도착 · 경유를 그중에서 고르는 질문을 더한다.
+     *               보기 id는 후보 순서대로 c0, c1 … 이고 고르지 않으면 none이다({@link JevAnswers#place})
+     */
+    Optional<JevAnswers> ask(String text, List<String> places) {
         if (apiKey.isBlank()) {
             return Optional.empty();
+        }
+        Map<String, Question> asked = new LinkedHashMap<>(questions);
+        if (!places.isEmpty()) {
+            Map<String, String> options = new LinkedHashMap<>();
+            for (int i = 0; i < places.size(); i++) {
+                options.put("c" + i, "\"" + places.get(i) + "\"");
+            }
+            PLACE_QUESTIONS.forEach((id, instructions) -> {
+                Map<String, String> criteria = new LinkedHashMap<>(options);
+                criteria.put("none", PLACE_NONE.get(id));
+                asked.put(id, new Question("choice", instructions, criteria));
+            });
         }
         JevAnswers answers;
         try {
             answers = rest.post().uri(PATH)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new Ask(text, model, questions))
+                    .body(new Ask(text, model, asked))
                     .retrieve()
                     .body(JevAnswers.class);
         } catch (RestClientException e) {
@@ -84,7 +120,7 @@ class JevClient {
                     ? r.getStatusCode() : e.getMostSpecificCause().getClass().getSimpleName());
             return Optional.empty();
         }
-        if (answers == null || !complete(answers)) {
+        if (answers == null || !complete(answers, asked)) {
             log.warn("Jev 응답에 빠진 답이 있어 규칙만 쓴다");
             return Optional.empty();
         }
@@ -92,11 +128,11 @@ class JevClient {
     }
 
     /** 질문마다 답이 있다: noul은 값, choice는 보기 중 하나와 그 확률 */
-    private boolean complete(JevAnswers answers) {
+    private static boolean complete(JevAnswers answers, Map<String, Question> asked) {
         if (answers.answers() == null) {
             return false;
         }
-        return questions.entrySet().stream().allMatch(q -> {
+        return asked.entrySet().stream().allMatch(q -> {
             Answer a = answers.answers().get(q.getKey());
             if (a == null) {
                 return false;
@@ -135,11 +171,29 @@ class JevClient {
             return answers.get(id).choice();
         }
 
+        /**
+         * 장소 질문의 답. 고른 후보와 확률. 묻지 않았거나 none이면 빈 값
+         *
+         * @param places 물을 때 쓴 후보(같은 순서)
+         */
+        Optional<PlacePick> place(String id, List<String> places) {
+            Answer a = answers.get(id);
+            if (a == null || a.choice() == null || !a.choice().startsWith("c")) {
+                return Optional.empty();
+            }
+            int i = Integer.parseInt(a.choice().substring(1));
+            return i < places.size() ? Optional.of(new PlacePick(places.get(i), a.probabilities().get(a.choice()))) : Optional.empty();
+        }
+
         /** 고른 보기의 확률 */
         double confidence(String id) {
             Answer a = answers.get(id);
             return a.probabilities().get(a.choice());
         }
+    }
+
+    /** 장소 질문에서 고른 후보와 그 확률 */
+    record PlacePick(String name, double confidence) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

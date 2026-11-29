@@ -282,13 +282,13 @@ class AdminPlannerLogControllerTest {
     }
 
     private static PlanForm loop(int meters, Set<Pref> prefer) {
-        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, meters, null, prefer, null, null);
+        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, meters, null, prefer, null, null, null);
     }
 
     /** 같은 길 반복 없이 · 편의점 들르기를 추천한 5km 한 바퀴 채우기 */
     private static PlanForm suggesting(Set<Pref> prefer) {
         return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 5_000, null, prefer,
-                Set.of(Pref.STORE_ON_ROUTE, Pref.NO_RETRACE), null);
+                Set.of(Pref.STORE_ON_ROUTE, Pref.NO_RETRACE), null, null);
     }
 
     private static PlanRequest request(PlanForm form) {

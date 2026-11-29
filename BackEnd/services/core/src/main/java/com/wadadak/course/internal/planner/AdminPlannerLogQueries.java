@@ -20,7 +20,7 @@ import java.util.UUID;
 /**
  * 운영자 웹 "코스 생성 로그"(분석 로그 {@link PlannerLogRepository}를 읽기만 한다). 조회는 {@link JdbcClient}로 직접 쓴다.
  *
- * <p>[폼 수정] 채운 폼(parse)과 사용자가 보낸 폼(plan)이 다르면 수정한 것으로 본다. 안내 문구(message) · 추천(suggest)은 비교하지 않고,
+ * <p>[폼 수정] 채운 폼(parse)과 사용자가 보낸 폼(plan)이 다르면 수정한 것으로 본다. 안내 문구(message) · 추천(suggest · placeSuggest)은 비교하지 않고,
  * 원하는 길(prefer)은 순서가 달라도 같은 것으로 본다(서버는 정해진 순서로, 앱은 고른 순서로 보낼 수 있다).
  */
 @Repository
@@ -47,7 +47,8 @@ class AdminPlannerLogQueries {
 
     /** p(채우기)와 g(코스 찾기)의 폼이 다른지. SQL 조각이다 */
     static String edited(String p, String g) {
-        return ("((%1$s.form - 'message' - 'suggest' - 'prefer') IS DISTINCT FROM (%2$s.form - 'message' - 'suggest' - 'prefer')"
+        return ("((%1$s.form - 'message' - 'suggest' - 'placeSuggest' - 'prefer')"
+                + " IS DISTINCT FROM (%2$s.form - 'message' - 'suggest' - 'placeSuggest' - 'prefer')"
                 + " OR %3$s IS DISTINCT FROM %4$s)")
                 .formatted(p, g, prefer(p), prefer(g));
     }

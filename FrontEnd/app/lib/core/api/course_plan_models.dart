@@ -69,6 +69,7 @@ class PlanForm {
     this.durationMin,
     this.prefer = const {},
     this.suggest = const {},
+    this.placeSuggest,
     this.message,
   });
 
@@ -84,6 +85,7 @@ class PlanForm {
       durationMin: json['durationMin'] as int?,
       prefer: {for (final pref in json['prefer'] as List? ?? const []) ?PlanPref.fromApi(pref as String)},
       suggest: {for (final pref in json['suggest'] as List? ?? const []) ?PlanPref.fromApi(pref as String)},
+      placeSuggest: switch (json['placeSuggest']) { final Map map => PlaceSuggest.fromJson(map), _ => null },
       message: json['message'] as String?,
     );
   }
@@ -110,6 +112,9 @@ class PlanForm {
   /// 문장으로 짐작한 원하는 길(A7-1). 꺼진 칩에 추천 표시만 하고 보내지 않는다. 사용자가 누른 것만 [prefer]로 간다.
   final Set<PlanPref> suggest;
 
+  /// 문장에서 못 읽은 출발 · 도착 · 경유 칸에 짐작한 장소 이름(A7-1). 칸 아래 칩으로 보이고, 누르면 칸을 채운다. 보내지 않는다.
+  final PlaceSuggest? placeSuggest;
+
   /// 코스와 관련 없는 문장이면 안내 문구(A1). 이때 다른 칸은 비어 있다.
   final String? message;
 
@@ -134,6 +139,19 @@ class PlanForm {
         if (shape!.needsTarget) ...{'distanceM': ?distanceM, 'durationMin': ?durationMin},
         'prefer': [for (final pref in prefer) pref.apiName],
       };
+}
+
+/// 짐작한 장소 이름. 칸마다 없으면 null.
+@immutable
+class PlaceSuggest {
+  const PlaceSuggest({this.start, this.end, this.via});
+
+  factory PlaceSuggest.fromJson(Map<Object?, Object?> json) =>
+      PlaceSuggest(start: json['start'] as String?, end: json['end'] as String?, via: json['via'] as String?);
+
+  final String? start;
+  final String? end;
+  final String? via;
 }
 
 /// 후보가 없는 이유(정책 B3-A04).

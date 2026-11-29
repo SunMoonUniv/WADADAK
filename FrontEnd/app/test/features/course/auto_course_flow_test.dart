@@ -235,6 +235,46 @@ void main() {
     expect(courses.plans.single.form.prefer, {PlanPref.storeOnRoute, PlanPref.flat});
   });
 
+  testWidgets('a guessed start place shows under the empty place field and fills it when tapped (A7-1)', (tester) async {
+    courses.parsed = const PlanForm(
+      start: PlanStart.current,
+      shape: PlanShape.loop,
+      distanceM: 4000,
+      placeSuggest: PlaceSuggest(start: '정발산'),
+    );
+    courses.planned = PlanResult(candidates: [first]);
+    await openAuto(tester);
+    await tester.enterText(find.byType(TextField), '일산 정발산 근처로 4km');
+    await tester.pump();
+    await tap(tester, find.text('조건 자동 채우기'));
+
+    expect(find.text('혹시 이곳에서 출발하나요?'), findsOneWidget);
+    await tap(tester, find.text('✨ 정발산'));
+    expect(find.text('혹시 이곳에서 출발하나요?'), findsNothing);
+    await tap(tester, find.text('코스 찾기'));
+
+    final sent = courses.plans.single.form;
+    expect(sent.start, PlanStart.place);
+    expect(sent.startQuery, '정발산');
+  });
+
+  testWidgets('a guessed destination shows under the end field; typing a name hides it (A7-1)', (tester) async {
+    courses.parsed = const PlanForm(
+      start: PlanStart.current,
+      shape: PlanShape.pointToPoint,
+      placeSuggest: PlaceSuggest(end: '한빛탑'),
+    );
+    await openAuto(tester);
+    await tester.enterText(find.byType(TextField), '여기서 한빛탑 쪽으로 편도');
+    await tester.pump();
+    await tap(tester, find.text('조건 자동 채우기'));
+
+    expect(find.text('혹시 이곳까지 가나요?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '엑스포다리');
+    await tester.pump();
+    expect(find.text('혹시 이곳까지 가나요?'), findsNothing);
+  });
+
   testWidgets('suggestions left alone are not sent (A7-1)', (tester) async {
     courses.parsed = const PlanForm(
       start: PlanStart.current,

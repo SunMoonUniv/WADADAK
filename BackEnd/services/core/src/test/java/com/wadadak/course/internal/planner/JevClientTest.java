@@ -121,6 +121,39 @@ class JevClientTest {
         noCalls.verify(); // 요청이 가면 "No further requests expected"로 실패한다
     }
 
+    /** 장소 후보가 있으면 출발 · 도착 · 경유를 후보(c0 …) · none 중에서 고르는 질문을 더하고, 답을 후보 이름으로 돌려준다 */
+    @Test
+    void asksPlaceQuestionsWithCandidatesAsOptions() {
+        Map<String, Object> answers = new LinkedHashMap<>(recordedAnswers());
+        answers.put("start_place", Map.of("type", "choice", "choice", "c1", "probabilities", Map.of("c0", 0.1, "c1", 0.85, "none", 0.05)));
+        answers.put("end_place", Map.of("type", "choice", "choice", "none", "probabilities", Map.of("c0", 0.1, "c1", 0.1, "none", 0.8)));
+        answers.put("via_place", Map.of("type", "choice", "choice", "none", "probabilities", Map.of("c0", 0.1, "c1", 0.1, "none", 0.8)));
+        jev.expect(requestTo(URL))
+                .andExpect(jsonPath("$.questions.*", hasSize(15)))
+                .andExpect(jsonPath("$.questions.start_place.criteria.c0").value("\"일산\""))
+                .andExpect(jsonPath("$.questions.start_place.criteria.c1").value("\"정발산\""))
+                .andExpect(jsonPath("$.questions.start_place.criteria.none").exists())
+                .andRespond(withSuccess(JSON.writeValueAsString(Map.of("answers", answers)), MediaType.APPLICATION_JSON));
+
+        List<String> places = List.of("일산", "정발산");
+        Optional<JevAnswers> got = client.ask("일산 정발산 근처로 4km", places);
+
+        jev.verify();
+        assertThat(got).hasValueSatisfying(a -> {
+            assertThat(a.place("start_place", places)).hasValue(new JevClient.PlacePick("정발산", 0.85));
+            assertThat(a.place("end_place", places)).isEmpty();
+        });
+    }
+
+    /** 시험 때 첫 문장에 받은 답 */
+    private static Map<String, Object> recordedAnswers() {
+        List<Map<String, Object>> recorded = SentenceRulesTest.read("planner/jev-answers.json", new TypeReference<>() {
+        });
+        @SuppressWarnings("unchecked")
+        Map<String, Object> answers = (Map<String, Object>) recorded.getFirst().get("answers");
+        return answers;
+    }
+
     /** 시험 때 첫 문장에 받은 답을 실제 응답 모양({model, answers, usage})으로 */
     private static String recordedResponse() {
         List<Map<String, Object>> recorded = SentenceRulesTest.read("planner/jev-answers.json", new TypeReference<>() {
