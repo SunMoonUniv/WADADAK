@@ -174,6 +174,19 @@ class SentenceRulesTest {
         assertThat(twoStops.via()).isEqualTo("선문대");
     }
 
+    /** 범위는 가운데 값. 어느 쪽 끝을 고르지 않는다 */
+    @Test
+    void rangesReadAsTheMiddle() {
+        assertThat(SentenceRules.numbers("5~7km 정도 뛰고 싶어").distanceM()).isEqualTo(6_000);
+        assertThat(SentenceRules.numbers("5km에서 7km 사이로").distanceM()).isEqualTo(6_000);
+        assertThat(SentenceRules.numbers("5-8k 한 바퀴").distanceM()).isEqualTo(6_500);
+        assertThat(SentenceRules.numbers("30~40분 조깅").durationMin()).isEqualTo(35);
+        assertThat(SentenceRules.numbers("30분에서 40분 사이").durationMin()).isEqualTo(35);
+        // 범위가 아니면 그대로
+        assertThat(SentenceRules.numbers("선문대에서 5km").distanceM()).isEqualTo(5_000);
+        assertThat(SentenceRules.numbers("10km 이상 길게").distanceM()).isEqualTo(10_000);
+    }
+
     @Test
     void koreanNumbersAndHugeNumbers() {
         assertThat(SentenceRules.koNumber("십오")).isEqualTo(15);

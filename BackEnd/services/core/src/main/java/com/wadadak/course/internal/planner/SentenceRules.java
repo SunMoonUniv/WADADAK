@@ -43,11 +43,19 @@ final class SentenceRules {
     private static final Pattern FULL = Pattern.compile("풀\\s*코스|풀\\s*마라톤");
     private static final Pattern HOURS = Pattern.compile("(\\d+|한|두|세)\\s*시간(\\s*반)?");
     private static final Pattern MINUTES = Pattern.compile("(\\d+)\\s*분");
+    /** 범위는 가운데 값: "5~7km" · "5km에서 7km 사이" · "5-7k" → 6km. 앞 숫자의 단위는 없어도 된다 */
+    private static final Pattern KM_RANGE = Pattern.compile(
+            "(\\d+(?:\\.\\d+)?)\\s*(?:km|키로|킬로|k)?\\s*(?:~|-|에서|부터)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:km|키로|킬로|k)(?![a-z])",
+            Pattern.CASE_INSENSITIVE);
+    /** "30~40분" · "30분에서 40분" → 35분 */
+    private static final Pattern MINUTES_RANGE = Pattern.compile("(\\d+)\\s*(?:분)?\\s*(?:~|-|에서|부터)\\s*(\\d+)\\s*분");
 
     static Numbers numbers(String text) {
         Integer distance = null;
         Matcher m;
-        if ((m = KM.matcher(text)).find()) {
+        if ((m = KM_RANGE.matcher(text)).find()) {
+            distance = toInt((Double.parseDouble(m.group(1)) + Double.parseDouble(m.group(2))) / 2 * 1000);
+        } else if ((m = KM.matcher(text)).find()) {
             distance = toInt(Double.parseDouble(m.group(1)) * 1000);
         } else if ((m = METER.matcher(text)).find()) {
             distance = toInt(Double.parseDouble(m.group(1)));
@@ -59,7 +67,9 @@ final class SentenceRules {
             distance = 42_195;
         }
         Integer duration = null;
-        if ((m = HOURS.matcher(text)).find()) {
+        if ((m = MINUTES_RANGE.matcher(text)).find()) {
+            duration = toInt((Double.parseDouble(m.group(1)) + Double.parseDouble(m.group(2))) / 2);
+        } else if ((m = HOURS.matcher(text)).find()) {
             double hours = switch (m.group(1)) {
                 case "한" -> 1;
                 case "두" -> 2;
