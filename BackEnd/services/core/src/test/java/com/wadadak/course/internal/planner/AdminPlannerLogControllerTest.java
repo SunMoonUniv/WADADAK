@@ -171,9 +171,9 @@ class AdminPlannerLogControllerTest {
                 // Jev: 사용 · 코스 관련 98% · 모양 한 바퀴 93%
                 .contains(",사용,98,한 바퀴,93,")
                 // 채운 폼과 보낸 폼은 칸별로, 바뀐 칸은 말로
-                .contains(",현재 위치,한 바퀴,5,,,,300,")
-                // 경로 기록이 없는 로그라 만든 경로 수 · 조건 통과 수 · 결과별 개수 6칸은 빈칸
-                .contains(",예,거리(km): 5 → 6,6,후보 있음,1,아니오,,,,,,,,,,10,3000,50,3060,")
+                .contains(",현재 위치,한 바퀴,5,,,,,300,")
+                // 추천이 없어 받아들인 추천은 빈칸. 경로 기록이 없는 로그라 만든 경로 수 · 조건 통과 수 · 결과별 개수 6칸은 빈칸
+                .contains(",예,거리(km): 5 → 6,,6,후보 있음,1,아니오,,,,,,,,,,10,3000,50,3060,")
                 // 후보1: 5.1km · 큰길 10% · 되돌아옴 0% · 오르막 없음 · 편의점 3 · 화장실 0
                 .contains(",5.1,10,0,,3,0,");
         assertThat(csv).contains(",8.123,").doesNotContain("anchorPoints").doesNotContain("{");
@@ -239,6 +239,29 @@ class AdminPlannerLogControllerTest {
         assertThat(data(admin("/api/v1/admin/planner-logs/stats?days=1")).get("registeredRate").asDouble()).isPositive();
     }
 
+    /** 추천은 폼 수정으로 세지 않고, 받아들인 추천을 따로 적는다 */
+    @Test
+    void suggestionsAreNotEditsAndAcceptanceIsCounted() throws Exception {
+        String untouched = unique("5km 추천 그대로");
+        UUID first = UUID.randomUUID();
+        logs.saveParse(first, untouched, jev(), suggesting(Set.of()), 30);
+        logs.savePlan(first, request(loop(5_000, Set.of())), found(), 10, 3_000L, 50L);
+        String accepted = unique("5km 추천 받아들임");
+        UUID second = UUID.randomUUID();
+        logs.saveParse(second, accepted, jev(), suggesting(Set.of()), 30);
+        logs.savePlan(second, request(loop(5_000, Set.of(Pref.NO_RETRACE))), found(), 10, 3_000L, 50L);
+
+        JsonNode rows = data(admin("/api/v1/admin/planner-logs?size=100")).get("content");
+        assertThat(find(rows, untouched).get("plan").get("edited").asBoolean()).isFalse();
+        String csv = new String(admin("/api/v1/admin/planner-logs/export?days=1").getResponse().getContentAsByteArray(),
+                StandardCharsets.UTF_8);
+        // 채운 폼 추천(이름순) · 받아들인 추천
+        assertThat(csv.lines().filter(l -> l.contains(untouched)).findFirst().orElseThrow())
+                .contains(",같은 길 반복 없이 · 편의점 들르기,30,").contains(",아니오,,없음,");
+        assertThat(csv.lines().filter(l -> l.contains(accepted)).findFirst().orElseThrow())
+                .contains(",예,원하는 길: 없음 → 같은 길 반복 없이,같은 길 반복 없이,");
+    }
+
     private MvcTestResult admin(String uri) {
         return mvc.get().uri(uri).with(httpBasic("test-admin", "test-admin-password")).exchange();
     }
@@ -259,7 +282,13 @@ class AdminPlannerLogControllerTest {
     }
 
     private static PlanForm loop(int meters, Set<Pref> prefer) {
-        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, meters, null, prefer, null);
+        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, meters, null, prefer, null, null);
+    }
+
+    /** 같은 길 반복 없이 · 편의점 들르기를 추천한 5km 한 바퀴 채우기 */
+    private static PlanForm suggesting(Set<Pref> prefer) {
+        return new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 5_000, null, prefer,
+                Set.of(Pref.STORE_ON_ROUTE, Pref.NO_RETRACE), null);
     }
 
     private static PlanRequest request(PlanForm form) {

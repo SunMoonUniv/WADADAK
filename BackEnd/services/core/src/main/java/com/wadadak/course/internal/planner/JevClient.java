@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 판단 모델 Jev(TypeSafe 외부 API)에게 문장을 묻는다(개발 정책 1.2). 규칙이 놓친 칸을 보충하는 데만 쓴다({@link SentenceParser}).
+ * 판단 모델 Jev(TypeSafe 외부 API)에게 문장을 묻는다(개발 정책 1.2). 규칙이 놓친 칸을 보충하고 규칙이 잘못 읽은 선호를 빼는 데만 쓴다({@link SentenceParser}).
  *
  * <p>질문 12개는 {@code planner/jev-questions.json}에 있다. 시험(문장 75개)에서 쓴 영어 문구 그대로라 바꾸면 다시 시험한다.
  * 보내는 것은 문장뿐이다. 위치는 보내지 않는다(정책 B3-A06). 문장 원문은 로그에 남기지 않는다.
@@ -120,7 +120,12 @@ class JevClient {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record JevAnswers(Map<String, Answer> answers) {
 
-        /** 예일 확률 0~1. 묻지 않은 질문(밝은 길은 규칙만 읽는다)은 0 */
+        /** 물어본 질문인지. 밝은 길은 묻지 않는다(규칙만 읽는다) */
+        boolean asked(String id) {
+            return answers.containsKey(id);
+        }
+
+        /** 예일 확률 0~1. 묻지 않은 질문은 0 */
         double noul(String id) {
             Answer a = answers.get(id);
             return a == null ? 0 : a.noul();

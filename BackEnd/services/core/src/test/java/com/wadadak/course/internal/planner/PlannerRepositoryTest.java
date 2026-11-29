@@ -158,7 +158,7 @@ class PlannerRepositoryTest {
     @Test
     void planLogLinksSameMembersLatestParseWithoutIdsOrCoordinates() {
         UUID member = UUID.randomUUID();
-        PlanForm form = new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 5_000, null, Set.of(), null);
+        PlanForm form = new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 5_000, null, Set.of(), null, null);
         logs.saveParse(member, "처음 문장", null, form, 10);
         logs.saveParse(UUID.randomUUID(), "다른 사람 문장", null, form, 10);
         logs.saveParse(member, "5km 한 바퀴", null, form, 20);
@@ -182,7 +182,7 @@ class PlannerRepositoryTest {
     @Test
     void planLogWithoutRecentParseIsUnlinked() {
         UUID member = UUID.randomUUID();
-        PlanForm form = new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 5_000, null, Set.of(), null);
+        PlanForm form = new PlanForm(new Start(StartKind.CURRENT, null), Shape.LOOP, null, null, 5_000, null, Set.of(), null, null);
         logs.saveParse(member, "오래된 문장", null, form, 10);
         jdbcTemplate.update("UPDATE course.planner_parse_logs SET created_at = now() - interval '11 minutes' WHERE sentence = '오래된 문장'");
 

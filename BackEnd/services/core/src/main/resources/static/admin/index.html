@@ -847,7 +847,8 @@ async function openLog(id) {
       <section class="section"><h4>입력한 문장</h4><div class="review-box"><div class="content">${esc(d.sentence)}</div></div></section>
       <section class="section"><h4>채운 폼</h4>${d.form.message
         ? `<p class="detail">${esc(d.form.message)}</p>`
-        : rows(FORM_FIELDS.map(([label, text]) => [label, esc(text(d.form))]))}</section>
+        : rows([...FORM_FIELDS.map(([label, text]) => [label, esc(text(d.form))]),
+          ["추천(꺼진 채로)", esc((d.form.suggest ?? []).map((p) => PLAN.pref[p] ?? p).sort().join(" · ") || "–")]])}</section>
       <section class="section"><h4>Jev 답</h4>${jev}</section>
       ${plans || `<section class="section"><h4>코스 찾기</h4><p class="detail">이 문장으로 10분 안에 코스 찾기를 하지 않았어요</p></section>`}
     </div>`);

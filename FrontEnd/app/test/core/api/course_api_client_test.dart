@@ -72,6 +72,7 @@ void main() {
       'distanceM': null,
       'durationMin': 30,
       'prefer': ['AVOID_ARTERIAL', 'FLAT', 'SOMETHING_NEW'],
+      'suggest': ['NO_RETRACE'],
       'message': null,
     });
 
@@ -86,6 +87,7 @@ void main() {
     expect(form.distanceM, isNull);
     expect(form.durationMin, 30);
     expect(form.prefer, {PlanPref.avoidArterial, PlanPref.flat}, reason: '모르는 값은 버린다');
+    expect(form.suggest, {PlanPref.noRetrace});
     expect(form.message, isNull);
   });
 

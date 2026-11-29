@@ -136,6 +136,44 @@ class SentenceRulesTest {
         assertThat(SentenceRules.keywordPrefs("선문대에서 큰길 피해서 한 바퀴")).containsExactly(Pref.AVOID_ARTERIAL);
     }
 
+    /** 부정한 선호는 켜지 않는다. 없으면 곤란하다는 말은 원하는 것이다 */
+    @Test
+    void negatedPrefsStayOff() {
+        assertThat(SentenceRules.keywordPrefs("화장실 없어도 돼, 5km 한 바퀴")).isEmpty();
+        assertThat(SentenceRules.keywordPrefs("편의점은 필요 없고 평지로 5km")).containsExactly(Pref.FLAT);
+        assertThat(SentenceRules.keywordPrefs("강변 말고 동네 골목으로 5km")).isEmpty();
+        assertThat(SentenceRules.keywordPrefs("인도 없어도 괜찮아 3km")).isEmpty();
+        assertThat(SentenceRules.keywordPrefs("물 사 먹을 필요 없어 3km")).isEmpty();
+        assertThat(SentenceRules.keywordPrefs("화장실은 상관없어 5km")).isEmpty();
+        assertThat(SentenceRules.keywordPrefs("가로등 없어도 돼 3km")).isEmpty();
+        assertThat(SentenceRules.keywordPrefs("평지 말고 언덕 5km")).containsExactly(Pref.HILLY);
+        assertThat(SentenceRules.keywordPrefs("언덕 필요 없어 5km")).containsExactly(Pref.FLAT);
+        // 한 문장에 원하는 것과 부정한 것이 같이 있다. 부정은 바로 뒤만 본다
+        assertThat(SentenceRules.keywordPrefs("편의점 하나 있으면 좋겠고 화장실은 없어도 돼")).containsExactly(Pref.STORE_ON_ROUTE);
+        assertThat(SentenceRules.keywordPrefs("강변 따라 뛰고 언덕은 없게 5km")).containsExactlyInAnyOrder(Pref.RIVER, Pref.FLAT);
+        // 없으면 곤란하다 = 원한다
+        assertThat(SentenceRules.keywordPrefs("화장실 없으면 안 돼 5km")).containsExactly(Pref.TOILET_ON_ROUTE);
+        assertThat(SentenceRules.keywordPrefs("편의점 없는 길은 싫어 5km")).containsExactly(Pref.STORE_ON_ROUTE);
+        assertThat(SentenceRules.keywordPrefs("가로등 없는 길은 싫어")).containsExactly(Pref.LIT);
+        assertThat(SentenceRules.keywordPrefs("화장실 걱정 없는 곳 5km")).containsExactly(Pref.TOILET_ON_ROUTE);
+        // "안 들러도"는 경유가 아니다
+        assertThat(SentenceRules.keywordShape("편의점 안 들러도 돼 5km")).isEqualTo(Shape.LOOP);
+        assertThat(SentenceRules.keywordPrefs("편의점 안 들러도 돼 5km")).isEmpty();
+    }
+
+    /** 어림말 · 동사 · 도착 · 경유 이름을 출발 장소로 읽지 않는다 */
+    @Test
+    void startIsNotAWordOfSomethingElse() {
+        assertThat(SentenceRules.spans("30분이나 5km 정도").start()).isNull();
+        assertThat(SentenceRules.spans("5km 쯤 달리기").start()).isNull();
+        assertThat(SentenceRules.spans("편의점 안 들러도 돼").start()).isNull();
+        assertThat(SentenceRules.spans("5km 아산역까지").start()).isNull();
+        // 경유는 1곳만 쓴다. 둘째 경유지(탕정역)도 출발이 아니다
+        Spans twoStops = SentenceRules.spans("선문대 찍고 탕정역 들러서 돌아오기");
+        assertThat(twoStops.start()).isNull();
+        assertThat(twoStops.via()).isEqualTo("선문대");
+    }
+
     @Test
     void koreanNumbersAndHugeNumbers() {
         assertThat(SentenceRules.koNumber("십오")).isEqualTo(15);

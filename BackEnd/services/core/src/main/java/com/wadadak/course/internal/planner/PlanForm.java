@@ -20,6 +20,8 @@ import java.util.Set;
  * @param distanceM   목표 거리(m). 있으면 시간보다 먼저 쓴다
  * @param durationMin 목표 시간(분). 평소 페이스로 거리로 바꾼다
  * @param prefer      원하는 길. null이면 없음
+ * @param suggest     parse 응답에서만: 문장으로 짐작한 원하는 길. 앱은 꺼진 칩에 추천 표시만 하고, 사용자가 누른 것만 prefer로 보낸다.
+ *                    생성 요청에서는 무시한다
  * @param message     parse 응답에서만: 코스와 무관한 문장이면 안내 문구, 이때 나머지 칸은 비어 있다. 생성 요청에서는 무시한다
  */
 record PlanForm(@NotNull @Valid Start start,
@@ -29,13 +31,14 @@ record PlanForm(@NotNull @Valid Start start,
                 @Min(1_000) @Max(100_000) Integer distanceM,
                 @Min(5) @Max(600) Integer durationMin,
                 Set<Pref> prefer,
+                Set<Pref> suggest,
                 String message) {
 
     static final String OFF_TOPIC = "코스와 관련된 문장이 아니에요. 출발지 · 거리 · 모양을 말해 주세요.";
 
     /** 코스와 무관한 문장의 parse 응답. 안내 문구만 있다. 스텁과 실제 구현이 같이 쓴다 */
     static PlanForm offTopic() {
-        return new PlanForm(null, null, null, null, null, null, Set.of(), OFF_TOPIC);
+        return new PlanForm(null, null, null, null, null, null, Set.of(), Set.of(), OFF_TOPIC);
     }
 
     /** @param query 장소 이름. kind가 CURRENT면 null */
