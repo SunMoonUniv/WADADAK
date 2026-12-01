@@ -39,6 +39,10 @@ abstract final class WdColors {
   static const recordSelfValue = Color(0xFF171717);
   static const recordSelfAvatar = Color(0xFFF1F2F5);
 
+  // ── 기본 아바타 (Figma `Avatar / Default · B`) — 프로필 사진이 없을 때 ──
+  static const avatarDefaultSurface = map; // #E7ECE2 연회색 바탕
+  static const avatarDefaultFigure = ghost; // #A6B69C 회녹색 실루엣
+
   // ── 안내 톤 (accent/*, tone/*) ──
   static const info = Color(0xFF296BF5); // accent/파랑
   static const infoBg = Color(0xFFEDF2FF); // tone/정보배경

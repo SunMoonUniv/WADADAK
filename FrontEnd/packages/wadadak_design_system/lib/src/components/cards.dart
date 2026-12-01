@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../icons.dart';
 import '../tokens.dart';
 import 'chips.dart';
 import 'surface.dart';
@@ -115,7 +114,10 @@ class WdStatSummary extends StatelessWidget {
       );
 }
 
-/// A 확장 / Avatar — soft 원 + 사람 아이콘. [image]가 있으면 사진.
+/// A 확장 / Avatar — 원형 프로필 사진. [image]가 없으면 기본 아바타(뉴트럴 실루엣)를 그린다.
+///
+/// 기본 아바타는 Figma `Avatar / Default · B`(기본 아바타 · 시안 v2)와 같다:
+/// 연회색 바탕 + 회녹색 머리·어깨 실루엣. 랭킹·기록·프로필·리뷰가 모두 이 위젯을 쓴다.
 class WdAvatar extends StatelessWidget {
   const WdAvatar({super.key, this.size = 40, this.image});
 
@@ -127,10 +129,59 @@ class WdAvatar extends StatelessWidget {
         child: SizedBox.square(
           dimension: size,
           child: image != null
-              ? Image(image: image!, fit: BoxFit.cover)
-              : ColoredBox(color: WdColors.soft, child: Center(child: WdIcon(WdIcons.user, size: size / 2))),
+              ? Image(
+                  image: image!,
+                  fit: BoxFit.cover,
+                  // 사진 주소가 깨졌거나 내려받지 못하면 빈 원 대신 기본 아바타를 보여 준다.
+                  errorBuilder: (_, _, _) => _DefaultAvatar(size: size),
+                )
+              : _DefaultAvatar(size: size),
         ),
       );
+}
+
+/// 사진이 없을 때의 기본 아바타. 비율은 Figma 시안 그대로(머리 지름 0.38, 몸통 0.70×0.56).
+class _DefaultAvatar extends StatelessWidget {
+  const _DefaultAvatar({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    const figure = BoxDecoration(color: WdColors.avatarDefaultFigure, shape: BoxShape.circle);
+    final head = size * 0.38;
+    final bodyWidth = size * 0.70;
+    return Semantics(
+      label: '기본 프로필 이미지',
+      child: ColoredBox(
+        color: WdColors.avatarDefaultSurface,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: (size - head) / 2,
+              top: size * 0.19,
+              width: head,
+              height: head,
+              child: const DecoratedBox(decoration: figure),
+            ),
+            Positioned(
+              left: (size - bodyWidth) / 2,
+              top: size * 0.62,
+              width: bodyWidth,
+              height: size * 0.56,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  color: WdColors.avatarDefaultFigure,
+                  borderRadius: BorderRadius.all(Radius.elliptical(9999, 9999)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Map / Thumbnail · A 확장 / Route thumbnail — 지도색 바탕 + 코스 경로 이미지.
