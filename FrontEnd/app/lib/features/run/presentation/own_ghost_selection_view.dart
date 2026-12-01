@@ -13,7 +13,11 @@ class OwnGhostSelectionView extends StatefulWidget {
     required this.onBack,
     required this.onPrepared,
     this.onOtherRunners,
+    this.myAvatar,
   });
+
+  /// 내 프로필 사진. 목록은 모두 내 기록이라 줄마다 같은 사진을 쓰고, 없으면 기본 아바타다.
+  final ImageProvider? myAvatar;
   final OwnGhostController controller;
   final String courseName;
   final VoidCallback onBack;
@@ -60,6 +64,7 @@ class _OwnGhostSelectionViewState extends State<OwnGhostSelectionView>
         ? '${date(c.startedAt)} · ${pace(c)}'
         : '${pace(c)} · 케이던스 ${c.averageCadence?.round() ?? '—'}',
     value: time(c.seconds),
+    avatar: widget.myAvatar,
   );
 
   static String unavailable(List<String> reasons) {

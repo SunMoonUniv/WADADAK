@@ -340,12 +340,12 @@ void main() {
       );
 
       expect(find.text('왕복 코스'), findsOneWidget);
-      expect(find.text('코스 진행'), findsOneWidget);
-      expect(find.text('25%'), findsOneWidget);
-      expect(find.text('1 km 지점까지 500 m'), findsOneWidget);
+      // 기본 페이지에는 코스 진행 블록을 두지 않는다.
+      expect(find.text('코스 진행'), findsNothing);
 
       await tester.drag(find.byType(PageView), const Offset(700, 0)); // 왼쪽 지도
       await tester.pumpAndSettle();
+      expect(find.text('코스 진행 25%'), findsOneWidget);
       expect(find.text('1 km'), findsOneWidget);
       expect(find.text('2 km'), findsOneWidget);
       expect(find.text('남은 거리 1.50 km'), findsOneWidget);

@@ -185,7 +185,7 @@ void main() {
       final before = selected(tester, 0);
       await tester.drag(slot(0), const Offset(-700, 0));
       await tester.pumpAndSettle();
-      expect(find.text('연결하지 않은 센서는 —로 표시해요.'), findsOneWidget);
+      expect(find.textContaining('케이던스 · '), findsOneWidget);
       await tester.drag(find.byType(PageView), const Offset(700, 0));
       await tester.pumpAndSettle();
       expect(selected(tester, 0), before);

@@ -127,6 +127,9 @@ class _PublicGhostSelectionViewState
                             '나${me.nickname == null ? '' : ' (${me.nickname})'}',
                         meta: '내 최고 기록',
                         value: time(me.courseElapsedSeconds),
+                        avatar: me.profileImageUrl == null
+                            ? null
+                            : NetworkImage(me.profileImageUrl!),
                       ),
                     ),
                   ],

@@ -145,16 +145,18 @@ class _FreeRunLiveViewState extends State<FreeRunLiveView> {
                   ? '경로 이탈'
                   : '기록 중',
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: WdSpace.s24,
-                vertical: WdSpace.s4,
+            // 평소 GPS 상태 줄(`GPS · 위치 수신 중`)은 두지 않는다. 알릴 일이 있을 때만 한 줄을 보인다.
+            if (run.notice case final notice?)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: WdSpace.s24,
+                  vertical: WdSpace.s4,
+                ),
+                child: Text(
+                  notice,
+                  style: WdText.ko12.copyWith(color: WdColors.runTextSub),
+                ),
               ),
-              child: Text(
-                run.notice ?? 'GPS · ${run.gpsStatus}',
-                style: WdText.ko12.copyWith(color: WdColors.runTextSub),
-              ),
-            ),
             if (widget.ghostGap != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: WdSpace.s24),
@@ -244,14 +246,8 @@ class _FreeRunLiveViewState extends State<FreeRunLiveView> {
                         progress: course.progress,
                         dark: true,
                       ),
-                    Text(
-                      '${course == null
-                          ? '자유 러닝'
-                          : course.deviation != null
-                          ? '코스에서 ${CourseLive.formatMeters(course.deviation!.d)} 벗어났어요'
-                          : course.nextTarget} · ${run.gpsStatus}',
-                      style: WdText.ko13.copyWith(color: WdColors.runTextSub),
-                    ),
+                    // 지도 아래 상태 줄(`자유 러닝 · GPS 수집 준비`)은 두지 않는다.
+                    // 다음 목표는 지도 위 카드, 경로 이탈은 지도 위 띠가 보여 준다.
                   ]),
                   _scroll([
                     _time(editable: true),
@@ -283,26 +279,14 @@ class _FreeRunLiveViewState extends State<FreeRunLiveView> {
                         ],
                       ),
                     ),
-                    Text(
-                      '지표를 터치하면 다른 정보를 볼 수 있어요.',
-                      style: WdText.ko12.copyWith(color: WdColors.runTextSub),
-                    ),
                     WdGhostLeadCard(
                       title: paused ? '잠시 쉬어가는 중이에요' : '나만의 리듬으로 달리는 중',
                       value: run.caloriesLabel,
                       caption: '추정 소모 칼로리',
-                      message: paused
-                          ? '이동하면 자동으로 다시 달려요.'
-                          : '편안하게 나만의 속도로 이어가세요.',
+                      message: paused ? '이동하면 자동으로 다시 달려요.' : null,
                     ),
                     RunLapList(run: run, dark: true, recentOnly: true),
-                    if (course != null)
-                      WdCourseProgress(
-                        progress: course.progress,
-                        leading: course.nextTarget,
-                        trailing:
-                            '총 ${(course.lengthM / 1000).toStringAsFixed(1)} km',
-                      ),
+                    // 코스 진행률은 지도 페이지의 남은 거리 막대가 보여 준다.
                   ]),
                   _scroll([
                     _time(),
@@ -346,30 +330,6 @@ class _FreeRunLiveViewState extends State<FreeRunLiveView> {
                     Text(
                       '케이던스 · ${run.cadenceStatus}',
                       style: WdText.ko12.copyWith(color: WdColors.runTextSub),
-                    ),
-                    WdSurface(
-                      color: WdColors.runSurface,
-                      minHeight: 74,
-                      padding: const EdgeInsets.all(WdSpace.s16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: WdSpace.s4,
-                        children: [
-                          Text(
-                            '나만의 리듬으로 달려보세요',
-                            style: WdText.ko14Bold.copyWith(
-                              color: WdColors.white,
-                            ),
-                          ),
-                          Text(
-                            '연결하지 않은 센서는 —로 표시해요.',
-                            style: WdText.run13W400H17.copyWith(
-                              color: WdColors.runTextSub,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ]),
                 ],

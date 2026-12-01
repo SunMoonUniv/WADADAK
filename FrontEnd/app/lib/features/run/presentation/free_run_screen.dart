@@ -4,12 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../routes.dart';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:wadadak_design_system/wadadak_design_system.dart';
 
 import '../application/course_run_entry.dart';
@@ -20,6 +18,7 @@ import '../domain/free_ghost.dart';
 import '../domain/run_models.dart';
 import 'course_deviation_alert.dart';
 import 'course_prep_view.dart';
+import 'my_record_card.dart';
 import 'course_start_view.dart';
 import 'free_run_live_view.dart';
 import 'free_run_result_view.dart';
@@ -91,12 +90,6 @@ class FreeRunScreen extends ConsumerWidget {
                     ),
                     RunState.ready => _Preparation(
                       onStart: controller.prepareStart,
-                      onPrepareWear:
-                          !kIsWeb &&
-                              defaultTargetPlatform == TargetPlatform.android &&
-                              controller.canPrepareWear
-                          ? controller.prepareWearStart
-                          : null,
                       error: controller.error,
                       onSettings: controller.hasSettingsAction
                           ? controller.openSettings
@@ -264,7 +257,6 @@ enum _EndChoice { course, run }
 class _Preparation extends StatelessWidget {
   const _Preparation({
     required this.onStart,
-    this.onPrepareWear,
     this.error,
     this.onSettings,
     this.recent,
@@ -282,7 +274,6 @@ class _Preparation extends StatelessWidget {
     this.onGhostKind,
   });
   final VoidCallback onStart;
-  final VoidCallback? onPrepareWear;
   final String? error;
   final VoidCallback? onSettings;
   final RunSnapshot? recent;
@@ -394,128 +385,21 @@ class _Preparation extends StatelessWidget {
                         ] else if (courseMode) ...[
                           CourseRunPrep(course: course),
                         ] else ...[
-                          Text('오늘은, 발길이 닿는 대로.', style: WdText.ko22Bold),
-                          const SizedBox(height: WdSpace.s4),
-                          Text(
-                            '코스 제한 없이 나만의 속도로 달려보세요.',
-                            style: WdText.ko12.copyWith(color: WdColors.muted),
+                          // 최근 자유 러닝(Figma A2 · Rank / My rank card · 연라임). 보기만 하는 카드다.
+                          MyRecordCard(
+                            name: '최근 자유 러닝',
+                            meta: recent == null
+                                ? '첫 자유 러닝을 시작해 보세요.'
+                                : '평균 ${formatRunPace(recent!.paceSecondsPerKm)} · 총 소요 ${formatRunTime(recent!.elapsed)}',
+                            value: recent == null
+                                ? '—'
+                                : '${(recent!.distanceMeters / 1000).toStringAsFixed(2)} km',
                           ),
                           const SizedBox(height: WdSpace.s8),
                           const WdInfoBanner(
                             '자유 러닝은 코스 랭킹에 반영되지 않아요. 저장된 1km 이상 기록은 내 고스트로 선택할 수 있어요.',
                             tone: WdBannerTone.warning,
                             plain: true,
-                          ),
-                          const SizedBox(height: WdSpace.s8),
-                          WdSurface(
-                            minHeight: 96,
-                            padding: const EdgeInsets.all(WdSpace.s12),
-                            child: Row(
-                              spacing: WdSpace.s12,
-                              children: [
-                                // 피그마 원본 26×24 아이콘. 탭의 21×21 러닝 아이콘과 별개다.
-                                SvgPicture.asset(
-                                  'assets/run/free_run.svg',
-                                  width: 26,
-                                  height: 24,
-                                ),
-                                Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: WdSpace.s3,
-                                    children: [
-                                      Text(
-                                        '정해진 길 없이, 자유롭게',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: WdText.ko16Bold,
-                                      ),
-                                      Text(
-                                        '시간과 거리, 페이스를 함께 기록해요',
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: WdText.ko12.copyWith(
-                                          color: WdColors.muted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: WdSpace.s8),
-                          WdSurface(
-                            color: WdColors.dark,
-                            radius: WdRadius.r20,
-                            minHeight: 178,
-                            padding: const EdgeInsets.all(WdSpace.s20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Row(
-                                  spacing: WdSpace.s10,
-                                  children: [
-                                    WdSurface(
-                                      color: WdColors.darkCard,
-                                      radius: WdRadius.r12,
-                                      width: 42,
-                                      height: 42,
-                                      child: const Center(
-                                        child: WdIcon(WdIcons.brandGhost),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        spacing: WdSpace.s3,
-                                        children: [
-                                          Text(
-                                            '지난 러닝',
-                                            style: WdText.run11W700H16.copyWith(
-                                              color: WdColors.grayLight,
-                                            ),
-                                          ),
-                                          Text(
-                                            '최근 자유 러닝',
-                                            style: WdText.ko15Bold.copyWith(
-                                              color: WdColors.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: WdSpace.s14),
-                                Text(
-                                  recent == null
-                                      ? '아직 기록이 없어요'
-                                      : '${(recent!.distanceMeters / 1000).toStringAsFixed(2)} km',
-                                  style: WdText.ko22Bold.copyWith(
-                                    color: WdColors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: WdSpace.s16),
-                                const ColoredBox(
-                                  color: WdColors.darkLine,
-                                  child: SizedBox(height: WdSpace.s1),
-                                ),
-                                const SizedBox(height: WdSpace.s14),
-                                Text(
-                                  recent == null
-                                      ? '첫 자유 러닝을 시작해 보세요.'
-                                      : '총 소요 ${formatRunTime(recent!.elapsed)} · 기기 저장 완료',
-                                  style: WdText.ko12.copyWith(
-                                    color: WdColors.grayLight,
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
                           const SizedBox(height: WdSpace.s8),
                           Row(
@@ -583,19 +467,7 @@ class _Preparation extends StatelessWidget {
                             style: WdText.ko12.copyWith(color: WdColors.muted),
                           ),
                         ),
-                        if (onPrepareWear != null &&
-                            !pendingGhost &&
-                            (ghostMode
-                                ? ghostKind == GhostRecordKind.course &&
-                                      course != null && ghost != null
-                                : !courseMode || course != null)) ...[
-                          const SizedBox(height: WdSpace.s8),
-                          WdButton(
-                            '워치로 시작 준비',
-                            onPressed: onPrepareWear,
-                            variant: WdButtonVariant.secondary,
-                          ),
-                        ],
+                        // 준비 화면에는 [워치로 시작 준비] 버튼을 두지 않는다. 워치는 폰 앱이 열려 있으면 바로 시작한다.
                       ],
                     ),
                   ),
@@ -677,16 +549,17 @@ class _Countdown extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Text(
-                          waitingForWear
-                              ? '워치에서 시작을 기다리고 있어요'
-                              : value == null
-                              ? 'GPS 신호를 확인하고 있어요'
-                              : '곧 출발해요',
-                          style: WdText.ko22Bold.copyWith(
-                            color: WdColors.white,
+                        // 숫자를 세는 동안에는 제목 없이 숫자만 크게 보인다(Figma H1 · H4 · H5).
+                        // 워치 대기 · GPS 확인처럼 기다리는 이유가 있을 때만 안내 한 줄을 둔다.
+                        if (waitingForWear || value == null)
+                          Text(
+                            waitingForWear
+                                ? '워치에서 시작을 기다리고 있어요'
+                                : 'GPS 신호를 확인하고 있어요',
+                            style: WdText.ko22Bold.copyWith(
+                              color: WdColors.white,
+                            ),
                           ),
-                        ),
                         if (value == null)
                           const SizedBox(
                             height: 100,
@@ -703,12 +576,6 @@ class _Countdown extends StatelessWidget {
                               color: WdColors.lime,
                             ),
                           ),
-                        Text(
-                          '나의 기록을 넘어서는 한 걸음.',
-                          style: WdText.run14W400H20.copyWith(
-                            color: WdColors.runTextSub,
-                          ),
-                        ),
                       ],
                     ),
                   ),

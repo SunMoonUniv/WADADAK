@@ -204,7 +204,7 @@ class WdGhostLeadCard extends StatelessWidget {
     required this.title,
     required this.value,
     required this.caption,
-    required this.message,
+    this.message,
   });
 
   /// 예: "고스트보다 앞서고 있어요"
@@ -216,14 +216,14 @@ class WdGhostLeadCard extends StatelessWidget {
   /// 예: "약 4초 앞서는 중"
   final String caption;
 
-  /// 예: "지금 페이스를 이어가세요."
-  final String message;
+  /// 셋째 줄 안내. 없으면 카드가 두 줄 높이로 줄어든다. 예: "이동하면 자동으로 다시 달려요."
+  final String? message;
 
   @override
   Widget build(BuildContext context) => WdSurface(
         color: WdColors.lime,
         radius: WdRadius.r20,
-        minHeight: 104,
+        minHeight: message == null ? null : 104,
         padding: const EdgeInsets.symmetric(horizontal: WdSpace.s14, vertical: 11),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,7 +256,7 @@ class WdGhostLeadCard extends StatelessWidget {
                 ],
               ),
             ),
-            Text(message, style: WdText.raw(13, FontWeight.w400, 15).copyWith(color: WdColors.green)),
+            if (message case final message?) Text(message, style: WdText.raw(13, FontWeight.w400, 15).copyWith(color: WdColors.green)),
           ],
         ),
       );

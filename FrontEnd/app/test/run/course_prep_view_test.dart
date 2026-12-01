@@ -63,13 +63,13 @@ void main() {
       reviews: reviewSummary(count: 10, average: 4.6),
     );
 
-    expect(find.text('익숙한 코스, 새로운 기록.'), findsOneWidget);
-    expect(find.text('한강 야경 5K를 따라 끝까지 달려보세요.'), findsOneWidget);
+    expect(find.text('익숙한 코스, 새로운 기록.'), findsNothing); // 준비 화면 제목은 두지 않는다.
+    expect(find.text('한강 야경 5K를 따라 끝까지 달려보세요.'), findsNothing);
     expect(find.text('5.2km · 난이도 중 · 평지'), findsOneWidget);
     expect(find.text('★ 4.6 · 지금 3명 달리는 중'), findsOneWidget);
     expect(find.text('27:14'), findsOneWidget);
-    expect(find.text('평균 페이스 5′14″'), findsOneWidget);
-    expect(find.text('코스 순위 24위 / 312명'), findsOneWidget);
+    expect(find.text('24'), findsOneWidget); // 내 순위
+    expect(find.text('312명 중 24위 · 코스 랭킹 보기 ›'), findsOneWidget);
   });
 
   testWidgets('without a finished record or course details it still shows the course name', (tester) async {
@@ -77,8 +77,7 @@ void main() {
 
     expect(find.text('한강 야경 5K'), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
-    expect(find.text('아직 완주 기록이 없어요'), findsOneWidget);
-    expect(find.text('완주하면 코스 랭킹에 올라요'), findsOneWidget);
+    expect(find.text('아직 완주 기록이 없어요 · 코스 랭킹 보기 ›'), findsOneWidget);
     expect(find.text('달리는 러너 없음'), findsOneWidget);
   });
 
