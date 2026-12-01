@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../icons.dart';
 import '../tokens.dart';
+import 'cards.dart';
 import 'surface.dart';
 
 class WdRank {
@@ -18,15 +18,8 @@ class WdRank {
   final ImageProvider? avatar;
 }
 
-/// 사진이 없으면 `WdAvatar`처럼 사람 아이콘을 그린다(시상대와 같게).
-Widget _avatar(ImageProvider? image, Color color) => ClipOval(
-      child: SizedBox.square(
-        dimension: 30,
-        child: image != null
-            ? Image(image: image, fit: BoxFit.cover)
-            : ColoredBox(color: color, child: const Center(child: WdIcon(WdIcons.user, size: 15))),
-      ),
-    );
+/// 랭킹 행 아바타(30). 사진이 없으면 [WdAvatar]의 기본 아바타를 그린다.
+Widget _avatar(ImageProvider? image) => WdAvatar(size: 30, image: image);
 
 /// Rank row — 랭킹 한 줄 (h74).
 class WdRankRow extends StatelessWidget {
@@ -46,7 +39,7 @@ class WdRankRow extends StatelessWidget {
             width: 26,
             child: Text(data.rank, style: WdText.raw(14, FontWeight.w700, 22).copyWith(color: WdColors.ink)),
           ),
-          _avatar(data.avatar, WdColors.neutralSurface),
+          _avatar(data.avatar),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -114,7 +107,7 @@ class WdMyRankCard extends StatelessWidget {
           children: [
             Text(data.rank,
                 style: WdText.raw(14, FontWeight.w700, 21).copyWith(color: WdColors.recordSelfTextPrimary)),
-            _avatar(data.avatar, WdColors.recordSelfAvatar),
+            _avatar(data.avatar),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
