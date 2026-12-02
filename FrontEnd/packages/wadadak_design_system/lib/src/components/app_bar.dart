@@ -102,9 +102,12 @@ class WdAppBarAction {
 /// | Title + Action(settings) · Large | 위 + `large: true` |
 /// | (Figma에 없음) 제목 아래 작은 글씨 | `subtitle: ..` — B1 등록자 |
 class WdAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const WdAppBar({super.key, required this.title, this.subtitle, this.onBack, this.action, this.actions = const [], this.large = false});
+  const WdAppBar({super.key, required this.title, this.titleWidget, this.subtitle, this.onBack, this.action, this.actions = const [], this.large = false});
 
   final String title;
+
+  /// 제목 글씨 대신 놓을 위젯(예: 달리기 준비의 [WdRunModeTitle]). 읽기 이름은 위젯이 정한다.
+  final Widget? titleWidget;
 
   /// 제목 아래 회색 작은 글씨. 높이는 그대로이고 제목과 함께 세로 가운데에 놓인다.
   final String? subtitle;
@@ -127,7 +130,7 @@ class WdAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = Text(
+    final heading = titleWidget ?? Text(
       title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

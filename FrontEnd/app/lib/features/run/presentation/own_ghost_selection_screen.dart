@@ -13,6 +13,7 @@ import '../application/run_controller.dart';
 import '../data/own_ghost_api.dart';
 import '../domain/course_run.dart';
 import '../domain/own_ghost.dart';
+import '../../my/my_avatar.dart';
 import 'own_ghost_selection_view.dart';
 import 'ghost_runner_selection_view.dart';
 import 'public_ghost_selection_view.dart';
@@ -134,6 +135,8 @@ class _OwnGhostSelectionScreenState
   Future<void> _moreOwn() async {
     final choices = _choices, course = _course;
     if (choices == null || course == null || !_valid) return;
+    // 이 화면이 먼저 닫혀도(계정 변경) 목록이 다시 그려질 수 있어, 사진은 열기 전에 한 번 읽어 둔다.
+    final myAvatar = ref.read(myAvatarProvider);
     final selected = await Navigator.push<Object>(
       context,
       MaterialPageRoute(
@@ -143,6 +146,7 @@ class _OwnGhostSelectionScreenState
           onBack: () => Navigator.pop(context),
           onPrepared: (p) => Navigator.pop(context, p),
           onOtherRunners: () => Navigator.pop(context, 'public'),
+          myAvatar: myAvatar,
         ),
       ),
     );

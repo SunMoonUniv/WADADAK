@@ -134,7 +134,8 @@ void main() {
         }
 
         expect(find.byType(WdBottomNav), findsOneWidget);
-        expect(find.text('오늘은, 발길이 닿는 대로.'), findsOneWidget);
+        expect(find.textContaining('코스 랭킹에 반영되지 않아요'), findsOneWidget);
+        expect(find.text('워치로 시작 준비'), findsNothing);
         await capture('preparation');
         await tester.ensureVisible(find.text('자유 러닝 시작'));
         final hold = await tester.startGesture(
@@ -153,7 +154,8 @@ void main() {
 
         await tester.drag(find.byType(PageView), Offset(-size.width, 0));
         await tester.pumpAndSettle();
-        expect(find.text('연결하지 않은 센서는 —로 표시해요.'), findsOneWidget);
+        // 두 번째 페이지(지표 전체)에만 있는 케이던스 상태 줄로 페이지가 넘어갔는지 본다.
+        expect(find.textContaining('케이던스 · '), findsOneWidget);
         await capture('metrics');
         await tester.drag(find.byType(PageView), Offset(size.width, 0));
         await tester.pumpAndSettle();

@@ -185,9 +185,8 @@ void main() {
       await mount(tester, width: 320);
       expect(router.routeInformationProvider.value.uri.path, Routes.run);
       expect(source.calls.single, endsWith('/WEEK'));
-      expect(find.text('선택한 공개 기록'), findsOneWidget);
       expect(find.text('대결 상대 · 공개 코스 기록'), findsOneWidget);
-      expect(find.text('내 완주 기록으로 변경'), findsOneWidget);
+      expect(find.text('정지 포함 · 내 완주 기록으로 변경 ›'), findsOneWidget);
       expect(find.text('재생 미리보기'), findsNothing);
       expect(courses.prepared, hasLength(1));
       expect(starts.posts, isEmpty);

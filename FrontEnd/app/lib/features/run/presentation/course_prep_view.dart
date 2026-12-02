@@ -13,6 +13,8 @@ import '../../course/detail/course_rankings_screen.dart';
 import '../../review/review_state.dart';
 import '../domain/course_run.dart';
 import '../domain/run_models.dart';
+import 'my_record_card.dart';
+import 'pick_placeholder.dart';
 
 /// 고른 코스의 상세(경로·거리·난이도·현재 러너). 실패하면 카드에 이름만 보인다
 final runCourseDetailProvider = FutureProvider.autoDispose
@@ -38,16 +40,6 @@ class CourseRunPrep extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            ghost ? '같은 코스, 새로운 도전.' : '익숙한 코스, 새로운 기록.',
-            style: WdText.ko22Bold,
-          ),
-          const SizedBox(height: WdSpace.s4),
-          Text(
-            '달릴 코스를 골라 주세요.',
-            style: WdText.ko12.copyWith(color: WdColors.muted),
-          ),
-          SizedBox(height: ghost ? WdSpace.s16 : WdSpace.s8),
           GestureDetector(
             onTap: () => context.push(Routes.runCourseSelect),
             child: WdSelectedCourseCard(
@@ -55,6 +47,7 @@ class CourseRunPrep extends ConsumerWidget {
               meta: '최근 달린 코스 · 내 주변 · 검색',
               status: '',
               changeLabel: '선택',
+              thumbnail: const PickPlaceholder(),
               onChange: () => context.push(Routes.runCourseSelect),
             ),
           ),
@@ -79,16 +72,6 @@ class CourseRunPrep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          ghost ? '같은 코스, 새로운 도전.' : '익숙한 코스, 새로운 기록.',
-          style: WdText.ko22Bold,
-        ),
-        const SizedBox(height: WdSpace.s4),
-        Text(
-          '${course.name}${objectParticle(course.name)} 따라 끝까지 달려보세요.',
-          style: WdText.ko12.copyWith(color: WdColors.muted),
-        ),
-        SizedBox(height: ghost ? WdSpace.s16 : WdSpace.s8),
         WdSelectedCourseCard(
           title: course.name,
           meta: detail == null
@@ -107,20 +90,18 @@ class CourseRunPrep extends ConsumerWidget {
         ),
         if (!ghost) ...[
           const SizedBox(height: WdSpace.s8),
-          WdRecordCard(
-            overline: '코스 최고 기록',
-            title: '이 코스의 내 최고 기록',
-            time: best == null ? '—' : formatRunTime(Duration(seconds: best)),
-            caption: best == null
-                ? '아직 완주 기록이 없어요'
-                : '평균 페이스 ${formatRunPace(me!.paceSecondsPerKm?.toDouble())}',
-            footer: switch (me?.status) {
+          // 내 최고 기록 카드(Figma A2 · Rank / My rank card · 연라임). 누르면 코스 랭킹으로 간다.
+          MyRecordCard(
+            rank: me?.status == MyRankStatus.ranked ? '${me!.rank}' : '',
+            name: '이 코스의 내 최고 기록',
+            meta: switch (me?.status) {
               MyRankStatus.ranked =>
-                '코스 순위 ${me!.rank}위 / ${formatCount(ranking!.participantCount)}명',
-              MyRankStatus.private =>
-                '비공개 중 · 참여 ${formatCount(ranking!.participantCount)}명',
-              _ => '완주하면 코스 랭킹에 올라요',
+                '${formatCount(ranking!.participantCount)}명 중 ${me!.rank}위 · 코스 랭킹 보기 ›',
+              MyRankStatus.private => '비공개 중 · 코스 랭킹 보기 ›',
+              _ when best == null => '아직 완주 기록이 없어요 · 코스 랭킹 보기 ›',
+              _ => '코스 랭킹 보기 ›',
             },
+            value: best == null ? '—' : formatRunTime(Duration(seconds: best)),
             onTap: () {
               final CourseRankingsArgs args = (
                 courseName: course.name,

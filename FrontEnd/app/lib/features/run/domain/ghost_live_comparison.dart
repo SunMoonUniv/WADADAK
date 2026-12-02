@@ -43,11 +43,9 @@ class GhostLiveComparison {
       : timeDeltaMs!.abs() < 500
       ? '같은 시간에 통과했어요'
       : '약 ${(timeDeltaMs!.abs() / 1000).round()}초 ${timeDeltaMs! < 0 ? '앞서는 중' : '뒤처지는 중'}';
-  String get message => distanceM == null
-      ? 'GPS가 확인되면 격차를 표시해요.'
-      : distanceM! >= 0
-      ? '지금 페이스를 이어가세요.'
-      : '나만의 페이스로 차근차근 따라가세요.';
+  /// 격차가 보이면 응원 문구 없이 카드를 두 줄로 둔다.
+  String? get message =>
+      distanceM == null ? 'GPS가 확인되면 격차를 표시해요.' : null;
 }
 
 /// Shared live comparison for screen and audio; never derives time from pace.

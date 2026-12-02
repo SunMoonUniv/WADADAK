@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../icons.dart';
@@ -204,7 +206,7 @@ class WdGhostLeadCard extends StatelessWidget {
     required this.title,
     required this.value,
     required this.caption,
-    required this.message,
+    this.message,
   });
 
   /// 예: "고스트보다 앞서고 있어요"
@@ -216,14 +218,14 @@ class WdGhostLeadCard extends StatelessWidget {
   /// 예: "약 4초 앞서는 중"
   final String caption;
 
-  /// 예: "지금 페이스를 이어가세요."
-  final String message;
+  /// 셋째 줄 안내. 없으면 카드가 두 줄 높이로 줄어든다. 예: "이동하면 자동으로 다시 달려요."
+  final String? message;
 
   @override
   Widget build(BuildContext context) => WdSurface(
         color: WdColors.lime,
         radius: WdRadius.r20,
-        minHeight: 104,
+        minHeight: message == null ? null : 104,
         padding: const EdgeInsets.symmetric(horizontal: WdSpace.s14, vertical: 11),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,7 +258,7 @@ class WdGhostLeadCard extends StatelessWidget {
                 ],
               ),
             ),
-            Text(message, style: WdText.raw(13, FontWeight.w400, 15).copyWith(color: WdColors.green)),
+            if (message case final message?) Text(message, style: WdText.raw(13, FontWeight.w400, 15).copyWith(color: WdColors.green)),
           ],
         ),
       );
@@ -620,4 +622,48 @@ class WdRecordCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Run / Mode title — 달리기 준비 앱 바 왼쪽 위 제목 자리의 모드 이름.
+/// 와다닥 로고(Logo / Primary)처럼 스피드 고스트 심볼 옆에 굵은 글씨를 9° 기울여 놓는다.
+class WdRunModeTitle extends StatelessWidget {
+  const WdRunModeTitle(this.label, {super.key});
+
+  /// 예: "자유 러닝"
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        label: label,
+        excludeSemantics: true,
+        child: Row(
+          spacing: WdSpace.s10,
+          children: [
+            // 라임 심볼에 검은 테두리: 검은 심볼을 1.5px 부풀려 깔고 그 위에 라임 심볼을 얹는다.
+            Stack(
+              children: [
+                ImageFiltered(
+                  imageFilter: ImageFilter.dilate(radiusX: 1.5, radiusY: 1.5),
+                  child: const WdLogo(height: 30, symbolOnly: true),
+                ),
+                const WdLogo(height: 30, symbolOnly: true, color: WdColors.lime),
+              ],
+            ),
+            Flexible(
+              child: Transform(
+                // 워드마크와 같은 기울기(skewX -9°)
+                transform: Matrix4.skewX(-0.157),
+                alignment: Alignment.center,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WdText.raw(26, FontWeight.w800, 32).copyWith(color: WdColors.ink),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }

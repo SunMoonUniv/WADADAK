@@ -295,7 +295,7 @@ void main() {
     }
   }
 
-  testWidgets('phone offers watch preparation for a selected course and ghost', (
+  testWidgets('course and ghost preparation show no watch preparation button', (
     tester,
   ) async {
     await tester.runAsync(ready);
@@ -323,13 +323,15 @@ void main() {
         child: MaterialApp(theme: WdTheme.light(), home: const FreeRunScreen()),
       ),
     );
-    final prepareButton = find.widgetWithText(WdButton, '워치로 시작 준비');
-    expect(tester.widget<WdButton>(prepareButton).onPressed, isNotNull);
+    // 준비 화면에는 워치 준비 버튼이 없다. 워치는 폰 앱이 열려 있으면 바로 시작한다.
+    final prepareButton = find.text('워치로 시작 준비');
+    expect(find.text('코스 러닝 시작'), findsOneWidget);
+    expect(prepareButton, findsNothing);
 
     selectCourseForWatch('ghost');
     await tester.pump();
     expect(find.text('고스트와 달리기'), findsOneWidget);
-    expect(tester.widget<WdButton>(prepareButton).onPressed, isNotNull);
+    expect(prepareButton, findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

@@ -175,7 +175,7 @@ class WearRunBridge {
       if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
         return _snapshot(
           controller,
-          courseStart ? '폰의 와다닥을 연 상태에서 시작해 주세요.' : '폰에서 ‘워치로 시작 준비’를 눌러 주세요.',
+          '폰의 와다닥을 연 상태에서 시작해 주세요.',
         );
       }
       _operation = 'start';

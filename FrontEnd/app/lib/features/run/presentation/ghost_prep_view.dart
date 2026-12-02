@@ -10,6 +10,8 @@ import '../domain/free_ghost.dart';
 import '../domain/run_models.dart';
 import 'course_prep_view.dart';
 import 'free_ghost_record_choice.dart';
+import 'my_record_card.dart';
+import 'pick_placeholder.dart';
 
 class GhostRunPrep extends StatelessWidget {
   const GhostRunPrep({
@@ -36,13 +38,6 @@ class GhostRunPrep extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('어제의 나를 넘어설 시간.', style: WdText.ko22Bold),
-          const SizedBox(height: 4),
-          Text(
-            '내 자유러닝 기록을 골라 같은 경로에서 대결해요.',
-            style: WdText.ko12.copyWith(color: WdColors.muted),
-          ),
-          const SizedBox(height: 16),
           GestureDetector(
             onTap: choose,
             child: WdSelectedCourseCard(
@@ -56,23 +51,20 @@ class GhostRunPrep extends StatelessWidget {
               changeLabel: '기록 선택',
               onChange: choose,
               thumbnail: free == null
-                  ? const Center(child: WdIcon(WdIcons.run))
+                  ? const PickPlaceholder()
                   : FreeGhostRouteThumbnail(
                       segments: free.reference.routeSegments,
                     ),
             ),
           ),
           const SizedBox(height: 8),
-          WdRecordCard(
-            overline: '선택한 내 자유러닝 기록',
-            title: free == null ? '대결할 기록을 골라 주세요' : '지난 기록의 나',
-            time: free == null
+          // 위 카드에 [기록 선택]이 있어 여기는 비교 시간만 보인다. 눌러도 같은 기록 선택으로 간다.
+          MyRecordCard(
+            name: free == null ? '대결할 기록을 골라 주세요' : '지난 기록의 나',
+            meta: free == null ? '내 자유 기록 선택 ›' : '대결 비교 시간 · 정지 포함',
+            value: free == null
                 ? '—'
                 : formatRunTime(Duration(seconds: free.replay.seconds)),
-            caption: free == null ? '기록을 고르면 비교 시간을 확인해요' : '대결 비교 시간 · 정지 포함',
-            footer: free == null
-                ? '내 자유 기록 선택 ›'
-                : '${freeGhostRecordDate(free.startedAt)} · 이 기록과 다시 달려요.',
             onTap: choose,
           ),
           const SizedBox(height: 8),
@@ -89,26 +81,24 @@ class GhostRunPrep extends StatelessWidget {
           child: CourseRunPrep(course: course, ghost: true),
         ),
         const SizedBox(height: 8),
-        WdRecordCard(
-          overline: selected?.publicPeriod == null
-              ? '대결 상대 · 내 기록'
-              : '대결 상대 · 공개 코스 기록',
-          title: selected == null
-              ? '내 완주 기록 선택'
-              : selected.publicPeriod == null
-              ? '선택한 내 완주 기록'
-              : '선택한 공개 기록',
-          time: selected == null
+        // 대결 상대 카드(Figma A2). 누르면 내 완주 기록 고르기(C2)로 간다.
+        MyRecordCard(
+          mine: selected?.publicPeriod == null,
+          name: selected == null
+                ? '내 완주 기록 선택'
+                : selected.publicPeriod == null
+                ? '대결 상대 · 내 완주 기록'
+                : '대결 상대 · 공개 코스 기록',
+            meta: course == null
+                ? '코스를 먼저 골라 주세요'
+                : selected == null
+                ? '내 최고·최근·과거 완주 기록 · 기록 선택 ›'
+                : selected.publicPeriod == null
+                ? '정지 포함 · 다른 내 기록 선택 ›'
+                : '정지 포함 · 내 완주 기록으로 변경 ›',
+          value: selected == null
               ? '—'
               : formatRunTime(Duration(seconds: selected.seconds)),
-          caption: selected == null ? '내 최고·최근·과거 완주 기록' : '정지 포함 코스 총 소요시간',
-          footer: course == null
-              ? '코스를 먼저 골라 주세요'
-              : selected == null
-              ? '기록 선택'
-              : selected.publicPeriod == null
-              ? '다른 내 기록 선택'
-              : '내 완주 기록으로 변경',
           onTap: course == null || locked
               ? null
               : () => context.push(Routes.runOwnGhostSelect),

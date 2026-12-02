@@ -212,13 +212,6 @@ class _GhostRunLiveViewState extends State<GhostRunLiveView> {
       message: widget.comparison.message,
     ),
     _laps(),
-    if (widget.course case final course?)
-      WdCourseProgress(
-        progress: course.progress,
-        ghostProgress: widget.comparison.ghostProgress,
-        leading: course.nextTarget,
-        trailing: '총 ${(course.lengthM / 1000).toStringAsFixed(1)} km',
-      ),
   ]);
 
   Widget _laps() {
@@ -297,19 +290,10 @@ class _GhostRunLiveViewState extends State<GhostRunLiveView> {
                     horizontal: WdSpace.s16,
                     vertical: WdSpace.s12,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: WdSpace.s4,
-                    children: [
-                      Text(
-                        widget.course?.nextTarget ?? '고스트 경로를 따라 달리는 중',
-                        style: WdText.ko16Bold,
-                      ),
-                      Text(
-                        '${widget.comparison.title} · ${widget.comparison.value}',
-                        style: WdText.ko13.copyWith(color: WdColors.green),
-                      ),
-                    ],
+                  // 고스트와의 격차는 첫 페이지 카드가 보여 주므로 지도 카드는 다음 목표 한 줄만 둔다.
+                  child: Text(
+                    widget.course?.nextTarget ?? '고스트 경로를 따라 달리는 중',
+                    style: WdText.ko16Bold,
                   ),
                 ),
               ),
@@ -374,10 +358,6 @@ class _GhostRunLiveViewState extends State<GhostRunLiveView> {
                   progress: course.progress,
                   dark: true,
                 ),
-              Text(
-                'GPS · ${widget.run.gpsStatus}',
-                style: WdText.ko12.copyWith(color: WdColors.runTextSub),
-              ),
             ],
           ),
         ),
