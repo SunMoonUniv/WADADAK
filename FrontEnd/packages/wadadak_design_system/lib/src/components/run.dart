@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../icons.dart';
@@ -620,4 +622,48 @@ class WdRecordCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Run / Mode title — 달리기 준비 앱 바 왼쪽 위 제목 자리의 모드 이름.
+/// 와다닥 로고(Logo / Primary)처럼 스피드 고스트 심볼 옆에 굵은 글씨를 9° 기울여 놓는다.
+class WdRunModeTitle extends StatelessWidget {
+  const WdRunModeTitle(this.label, {super.key});
+
+  /// 예: "자유 러닝"
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        label: label,
+        excludeSemantics: true,
+        child: Row(
+          spacing: WdSpace.s10,
+          children: [
+            // 라임 심볼에 검은 테두리: 검은 심볼을 1.5px 부풀려 깔고 그 위에 라임 심볼을 얹는다.
+            Stack(
+              children: [
+                ImageFiltered(
+                  imageFilter: ImageFilter.dilate(radiusX: 1.5, radiusY: 1.5),
+                  child: const WdLogo(height: 30, symbolOnly: true),
+                ),
+                const WdLogo(height: 30, symbolOnly: true, color: WdColors.lime),
+              ],
+            ),
+            Flexible(
+              child: Transform(
+                // 워드마크와 같은 기울기(skewX -9°)
+                transform: Matrix4.skewX(-0.157),
+                alignment: Alignment.center,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WdText.raw(26, FontWeight.w800, 32).copyWith(color: WdColors.ink),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }

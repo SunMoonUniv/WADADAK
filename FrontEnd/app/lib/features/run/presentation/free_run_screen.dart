@@ -298,6 +298,14 @@ class _Preparation extends StatelessWidget {
     backgroundColor: WdColors.paper,
     appBar: WdAppBar(
       title: '달리기',
+      // 왼쪽 위 제목 자리에 고른 모드 이름을 와다닥 로고 모양(심볼 + 기울인 굵은 글씨)으로 보여 준다.
+      titleWidget: WdRunModeTitle(
+        ghostMode
+            ? '고스트 러닝'
+            : courseMode
+            ? '코스 러닝'
+            : '자유 러닝',
+      ),
       action: WdAppBarAction.circle(
         WdIcons.settings,
         semanticLabel: '러닝 설정',
