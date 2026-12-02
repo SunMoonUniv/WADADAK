@@ -9,6 +9,6 @@ class RankingWebConfig {
 
     @Bean
     GroupedOpenApi rankingApiGroup() {
-        return GroupedOpenApi.builder().group("ranking").pathsToMatch("/api/v1/rankings/**").build();
+        return GroupedOpenApi.builder().group("ranking").pathsToMatch("/api/v1/rankings/**", "/api/v1/admin/suspicious-runs/**").build();
     }
 }
