@@ -23,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -257,6 +258,22 @@ class RankingEventHandlerTest {
         publish(new MemberWithdrawnEvent(UUID.randomUUID(),Instant.now(),member,Instant.now()));
         publish(ended); publish(ended(UUID.randomUUID(),member));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM ranking.distance_run_records WHERE member_id=?",Long.class,member)).isZero();
+    }
+
+    @Test void suspicionReasonsAreCopiedAndDuplicateDeliveryKeepsThem() {
+        UUID member=UUID.randomUUID(),record=UUID.randomUUID();
+        RunSessionEndedEvent base=ended(record,member);
+        RunSessionEndedEvent flagged=new RunSessionEndedEvent(base.eventId(),base.occurredAt(),record,member,null,false,
+            base.distanceMeters(),0,0,0,0,false,null,base.startedAt(),base.endedAt(),base.registeredAt(),base.policyVersion(),
+            List.of("PACE_TOO_FAST","STRIDE_IMPLAUSIBLE"));
+        publish(flagged); publish(flagged);
+        assertThat(jdbc.queryForObject("SELECT array_to_string(suspicion_reasons, ',') FROM ranking.distance_run_records WHERE run_record_id=?",
+            String.class,record)).isEqualTo("PACE_TOO_FAST,STRIDE_IMPLAUSIBLE");
+        // 사유가 없는 기록은 빈 배열
+        UUID clean=UUID.randomUUID();
+        publish(ended(clean,member));
+        assertThat(jdbc.queryForObject("SELECT cardinality(suspicion_reasons) FROM ranking.distance_run_records WHERE run_record_id=?",
+            Integer.class,clean)).isZero();
     }
 
 }

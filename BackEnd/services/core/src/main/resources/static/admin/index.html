@@ -219,6 +219,7 @@
       <a href="#members" data-page="members">회원 관리</a>
       <a href="#reviews" data-page="reviews">리뷰 관리</a>
       <a href="#courses" data-page="courses">코스 관리</a>
+      <a href="#suspicious" data-page="suspicious">이상 기록</a>
       <a href="#logs" data-page="logs">코스 생성 로그</a>
       <a href="#failed" data-page="failed">실패 이벤트 <span class="count" id="nav-failed" hidden></span></a>
     </nav>
@@ -354,11 +355,12 @@ const state = {
   members: { socialProvider: "", runningExperience: "", page: 0 },
   reviews: { tab: "all", rating: "", days: "", page: 0, status: "", reason: "", reportPage: 0 },
   courses: { status: "ACTIVE", type: "", page: 0 },
+  suspicious: { reason: "", days: "", page: 0 },
   logs: { days: "", result: "", jev: "", page: 0 },
   failed: { service: "CORE" },
 };
-const PAGES = { members: () => renderMembers(), reviews: () => renderReviews(), courses: () => renderCourses(), logs: () => renderLogs(),
-  failed: () => renderFailed() };
+const PAGES = { members: () => renderMembers(), reviews: () => renderReviews(), courses: () => renderCourses(),
+  suspicious: () => renderSuspicious(), logs: () => renderLogs(), failed: () => renderFailed() };
 const SIZE = 20;
 
 function start() {
@@ -840,6 +842,61 @@ async function deleteCourse(courseId, memo) {
     button.disabled = false;
     showError(err);
   }
+}
+
+// ---------- 이상 기록 (run의 RunSuspicion) ----------
+// 의심 표시일 뿐이라 조회만 한다. 랭킹 · 기록은 바뀌지 않는다(정책 ERR-08)
+const SUSPICION = {
+  PACE_TOO_FAST: ["기록이 너무 빠름", "danger"], STRIDE_IMPLAUSIBLE: ["보폭이 비정상", "danger"], NO_CADENCE: ["걸음 기록 없음", "warning"],
+};
+const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":").replace(/^00:/, "");
+const paceText = (s, m) => { const p = Math.round(s * 1000 / m); return `${Math.floor(p / 60)}'${String(p % 60).padStart(2, "0")}"/km`; };
+
+function renderSuspicious() {
+  const s = state.suspicious;
+  $("#main").innerHTML = `
+    <h2>이상 기록</h2>
+    <p class="lead">부정행위가 의심되는 러닝 기록이에요. 확정된 것이 아니고, 랭킹에는 그대로 있어요</p>
+    <p class="hint">기록이 너무 빠름: 코스 완주 시간이 세계기록의 1.1배보다 짧아요. 보폭이 비정상: 빠르게 이동했는데 걸음이 너무 적어요(자전거 · 킥보드 등).
+      걸음 기록 없음: 걸음 센서나 권한이 없는 기기도 나와서, 이것만으로는 판단하기 어려워요.</p>
+    <div class="filters" id="suspicious-filters">
+      ${select("reason", "사유", [["", "전체"], ...Object.entries(SUSPICION).map(([k, [t]]) => [k, t])], s.reason)}
+      ${select("days", "기간", [["", "전체"], [1, "오늘"], [7, "최근 7일"], [30, "최근 30일"]], s.days)}
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="suspicious-refresh">새로고침</button>
+    </div>
+    <div class="card"><div class="table-wrap" id="suspicious-table"></div><div class="foot" id="suspicious-foot"></div></div>`;
+  $("#suspicious-filters").addEventListener("change", (e) => { s[e.target.name] = e.target.value; s.page = 0; loadSuspicious(); });
+  $("#suspicious-refresh").onclick = loadSuspicious;
+  loadSuspicious();
+}
+
+async function loadSuspicious() {
+  const s = state.suspicious;
+  try {
+    const data = await api(`/api/v1/admin/suspicious-runs?${query({ reason: s.reason, days: s.days, page: s.page, size: SIZE })}`);
+    const rows = data.content;
+    $("#suspicious-table").innerHTML = rows.length ? `
+      <table>
+        <thead><tr><th>등록 시각</th><th>회원</th><th>코스</th><th>러닝 거리</th><th>코스 기록</th><th>코스 페이스</th><th>의심 사유</th><th>기록 ID</th><th>관리</th></tr></thead>
+        <tbody>${rows.map((r) => `
+          <tr>
+            <td>${dateTime(r.registeredAt)}</td>
+            <td class="strong">${esc(nick(r.nickname))}</td>
+            <td class="clip">${r.courseId ? esc(r.courseName ?? "코스 정보 없음") : "자유 러닝 · 미완주"}</td>
+            <td>${km(r.distanceMeters)}</td>
+            <td>${r.courseElapsedSeconds == null ? "–" : clock(r.courseElapsedSeconds)}</td>
+            <td>${r.courseElapsedSeconds == null ? "–" : esc(paceText(r.courseElapsedSeconds, r.courseDistanceMeters))}</td>
+            <td><span class="chips">${r.reasons.map((x) => chip(...(SUSPICION[x] ?? [x]))).join("")}</span></td>
+            <td title="${esc(r.runRecordId)}"><code>${esc(r.runRecordId.slice(0, 8))}…</code></td>
+            <td><button class="btn" type="button" data-member="${esc(r.memberId)}">회원 상세</button></td>
+          </tr>`).join("")}</tbody>
+      </table>` : `<div class="empty">조건에 맞는 이상 기록이 없어요</div>`;
+    $("#suspicious-table").onclick = (e) => { const id = e.target.closest("[data-member]")?.dataset.member; if (id) openMember(id); };
+    const foot = $("#suspicious-foot");
+    foot.innerHTML = `<span>${range(s.page, rows.length, data.totalCount)}건</span>`;
+    foot.append(pager(s.page, data.totalCount, (p) => { s.page = p; loadSuspicious(); }));
+  } catch (err) { showError(err); }
 }
 
 // ---------- 코스 생성 로그 (코스 자동 생성 분석 로그) ----------

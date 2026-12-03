@@ -7,6 +7,7 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -26,22 +27,26 @@ class RunDistanceEventHandler {
     @ApplicationModuleListener
     public void on(RunSessionEndedEvent event) {
         if (withdrawn(event.memberId())) return;
-        copy(event.runRecordId(), event.memberId(), event.distanceMeters(), event.registeredAt(), false);
+        copy(event.runRecordId(), event.memberId(), event.distanceMeters(), event.registeredAt(), false,
+                event.suspicionReasons());
         if (event.courseId() != null && event.completed()) enterCourseRanking(event);
     }
     @ApplicationModuleListener
     public void on(RunRecordDeletedEvent event) {
         if (withdrawn(event.memberId())) return;
-        copy(event.runRecordId(), event.memberId(), event.distanceMeters(), event.registeredAt(), true);
+        copy(event.runRecordId(), event.memberId(), event.distanceMeters(), event.registeredAt(), true, List.of());
         db.update("UPDATE ranking.course_ranking_entries SET deleted=true, updated_at=now() WHERE run_record_id=?",
                 event.runRecordId());
     }
-    private void copy(UUID record, UUID member, double distance, Instant registered, boolean deleted) {
+    /** 의심 사유는 처음 넣을 때만 쓴다. 삭제가 먼저 온 기록은 관리자 목록에 안 나오므로 채우지 않는다 */
+    private void copy(UUID record, UUID member, double distance, Instant registered, boolean deleted,
+                      List<String> suspicion) {
         db.update("""
-                INSERT INTO ranking.distance_run_records(run_record_id,member_id,distance_meters,registered_at,deleted)
-                VALUES (?,?,?,?,?) ON CONFLICT (run_record_id) DO UPDATE
+                INSERT INTO ranking.distance_run_records(run_record_id,member_id,distance_meters,registered_at,deleted,
+                    suspicion_reasons)
+                VALUES (?,?,?,?,?,string_to_array(?, ',')::varchar(30)[]) ON CONFLICT (run_record_id) DO UPDATE
                 SET deleted = ranking.distance_run_records.deleted OR EXCLUDED.deleted, updated_at=now()
-                """, record, member, distance, Timestamp.from(registered), deleted);
+                """, record, member, distance, Timestamp.from(registered), deleted, String.join(",", suspicion));
     }
     /**
      * 완주 기록 1건을 코스 랭킹에 넣는다(삽입형). 숨김·삭제된 코스에는 새로 넣지 않는다(정책 공통 4).
