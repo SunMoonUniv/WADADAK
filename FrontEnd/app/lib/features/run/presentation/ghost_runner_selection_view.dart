@@ -186,38 +186,6 @@ class _GhostRunnerSelectionViewState
                   context.push(Routes.courseRankings(c.course.id), extra: args);
                 },
               ),
-              const SizedBox(height: WdSpace.s16),
-              const WdSectionHeading('AI 추천 고스트', actionLabel: '준비 중'),
-              const SizedBox(height: 16),
-              WdSurface(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 10,
-                  children: [
-                    Row(
-                      spacing: 4,
-                      children: [
-                        const Icon(
-                          Icons.auto_awesome,
-                          size: 16,
-                          color: WdColors.green,
-                        ),
-                        Text(
-                          'AI 추천 라이벌',
-                          style: WdText.ko16Bold.copyWith(
-                            color: WdColors.green,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'AI 추천 고스트는 준비 중이에요.',
-                      style: WdText.ko12.copyWith(color: WdColors.muted),
-                    ),
-                  ],
-                ),
-              ),
               if (c.error != null) ...[
                 const SizedBox(height: 16),
                 WdButton(
