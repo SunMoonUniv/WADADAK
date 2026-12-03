@@ -116,6 +116,16 @@ void main() {
     reviews = FakeCourseReviewApi(reviewSummary(count: 76, average: 4.8));
   });
 
+  test('pending delete line names who deleted the course', () {
+    String line(CourseHiddenReason? reason) =>
+        formatPendingDelete(testMyCourse('코스', hiddenReason: reason, deleteAt: now.add(const Duration(hours: 5))), now);
+    expect(line(CourseHiddenReason.adminDeleted), '운영자가 삭제함 · 5시간 뒤 삭제');
+    expect(line(CourseHiddenReason.expired), '기간 만료 · 5시간 뒤 삭제');
+    // 모르는 사유는 기간 만료로 본다
+    expect(line(CourseHiddenReason.fromApi('SOMETHING_NEW')), '기간 만료 · 5시간 뒤 삭제');
+    expect(CourseHiddenReason.fromApi('ADMIN_DELETED'), CourseHiddenReason.adminDeleted);
+  });
+
   group('G4', () {
     testWidgets('shows totals, the public period notice and my course cards', (tester) async {
       await openG4(tester);

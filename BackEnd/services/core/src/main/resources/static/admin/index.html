@@ -161,6 +161,7 @@
   .hint { margin: -4px 0 20px; font-size: 12px; color: var(--text-secondary); }
   .hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
   .photos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .route { display: block; width: 100%; height: auto; background: var(--soft); border-radius: 12px; }
   .photos img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; background: var(--neutral-bg); }
   .note { font-size: 12px; color: var(--danger-text); }
   .reports { border: 1px solid var(--border); border-radius: 12px; }
@@ -217,6 +218,7 @@
     <nav class="nav">
       <a href="#members" data-page="members">회원 관리</a>
       <a href="#reviews" data-page="reviews">리뷰 관리</a>
+      <a href="#courses" data-page="courses">코스 관리</a>
       <a href="#suspicious" data-page="suspicious">이상 기록</a>
       <a href="#logs" data-page="logs">코스 생성 로그</a>
       <a href="#failed" data-page="failed">실패 이벤트 <span class="count" id="nav-failed" hidden></span></a>
@@ -352,11 +354,13 @@ $("#logout").addEventListener("click", () => logout());
 const state = {
   members: { socialProvider: "", runningExperience: "", page: 0 },
   reviews: { tab: "all", rating: "", days: "", page: 0, status: "", reason: "", reportPage: 0 },
+  courses: { status: "ACTIVE", type: "", page: 0 },
   suspicious: { reason: "", days: "", page: 0 },
   logs: { days: "", result: "", jev: "", page: 0 },
   failed: { service: "CORE" },
 };
-const PAGES = { members: () => renderMembers(), reviews: () => renderReviews(), suspicious: () => renderSuspicious(), logs: () => renderLogs(), failed: () => renderFailed() };
+const PAGES = { members: () => renderMembers(), reviews: () => renderReviews(), courses: () => renderCourses(),
+  suspicious: () => renderSuspicious(), logs: () => renderLogs(), failed: () => renderFailed() };
 const SIZE = 20;
 
 function start() {
@@ -690,6 +694,152 @@ async function handle(reviewId, result, memo) {
     loadReviewList();
   } catch (err) {
     buttons.forEach((b) => b.disabled = false);
+    showError(err);
+  }
+}
+
+// ---------- 코스 관리 ----------
+// 앱과 같은 말을 쓴다(course_api_client.dart)
+const COURSE = {
+  status: { ACTIVE: ["공개 중", "success"], HIDDEN: ["삭제 예정", "warning"], DELETED: ["삭제됨", ""] },
+  reason: { EXPIRED: "기간 만료", USER_DELETED: "등록자 삭제", ADMIN_DELETED: "운영자 삭제" },
+  type: { CUSTOM: "그려서 만든 코스", GPS: "달려서 만든 코스" },
+  difficulty: { EASY: "하", MEDIUM: "중", HARD: "상" },
+  tag: { FLAT: "평지", UPHILL: "오르막", SHADE: "그늘", RIVERSIDE: "강변", NIGHT_LIGHT: "야간 조명", RESTROOM: "화장실",
+    CONVENIENCE_STORE: "편의점", TRACK: "트랙" },
+};
+// 삭제 예정이면 사유도 함께: "삭제 예정 · 운영자 삭제"
+const courseStatusChip = (c) => chip(COURSE.status[c.status][0] + (c.statusReason ? ` · ${COURSE.reason[c.statusReason] ?? c.statusReason}` : ""),
+  c.statusReason === "ADMIN_DELETED" ? "danger" : COURSE.status[c.status][1]);
+
+// 경로 모양만 그린다(지도 없음). 경도 1도는 위도 1도보다 짧아서 cos(위도)를 곱해 모양이 눌리지 않게 한다
+function routeSvg(points) {
+  if (points.length < 2) return "";
+  const W = 480, H = 240, PAD = 18;
+  const k = Math.cos(points[0].lat * Math.PI / 180);
+  const xs = points.map((p) => p.lng * k), ys = points.map((p) => -p.lat);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const spanX = Math.max(...xs) - minX, spanY = Math.max(...ys) - minY;
+  const scale = Math.min((W - PAD * 2) / (spanX || 1e-9), (H - PAD * 2) / (spanY || 1e-9));
+  const ox = (W - spanX * scale) / 2, oy = (H - spanY * scale) / 2;
+  const xy = xs.map((x, i) => [(ox + (x - minX) * scale).toFixed(1), (oy + (ys[i] - minY) * scale).toFixed(1)]);
+  const [sx, sy] = xy[0], [ex, ey] = xy[xy.length - 1];
+  return `<svg class="route" viewBox="0 0 ${W} ${H}" role="img" aria-label="코스 경로 모양">
+    <polyline points="${xy.map((p) => p.join(",")).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${ex}" cy="${ey}" r="6" fill="var(--danger)"/><circle cx="${sx}" cy="${sy}" r="6" fill="var(--success-text)"/>
+  </svg>`;
+}
+
+async function renderCourses() {
+  const s = state.courses;
+  $("#main").innerHTML = `
+    <h2>코스 관리</h2>
+    <p class="lead">등록된 코스를 확인하고 부적절한 코스를 삭제해요</p>
+    <div class="stats" id="course-stats"></div>
+    <div class="filters" id="course-filters">
+      ${select("status", "상태", [["", "전체"], ...Object.entries(COURSE.status).map(([k, [t]]) => [k, t])], s.status)}
+      ${select("type", "만든 방식", [["", "전체"], ...Object.entries(COURSE.type)], s.type)}
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="course-refresh">새로고침</button>
+    </div>
+    <div class="card"><div class="table-wrap" id="course-table"></div><div class="foot" id="course-foot"></div></div>`;
+  $("#course-filters").addEventListener("change", (e) => { s[e.target.name] = e.target.value; s.page = 0; loadCourses(); });
+  $("#course-refresh").onclick = renderCourses; // 필터 · 페이지는 그대로 두고 숫자 카드와 목록을 다시 받는다
+  loadCourseStats();
+  loadCourses();
+}
+
+async function loadCourseStats() {
+  try {
+    const st = await api("/api/v1/admin/courses/stats");
+    $("#course-stats").innerHTML = [["공개 중", st.activeCourses], ["이번 주 등록", st.weekRegistered],
+      ["삭제 예정", st.deletingCourses], ["운영자 삭제 (누적)", st.adminDeleted]]
+      .map(([k, v]) => `<div class="stat"><span>${k}</span><b>${num(v)}</b></div>`).join("");
+  } catch (err) { showError(err); }
+}
+
+async function loadCourses() {
+  const s = state.courses;
+  try {
+    const data = await api(`/api/v1/admin/courses?${query({ status: s.status, type: s.type, page: s.page, size: SIZE })}`);
+    const rows = data.content;
+    $("#course-table").innerHTML = rows.length ? `
+      <table>
+        <thead><tr><th>코스</th><th>등록자</th><th>출발 지역</th><th>거리</th><th>난이도</th><th>완주</th><th>리뷰</th><th>상태</th><th>등록일</th><th>관리</th></tr></thead>
+        <tbody>${rows.map((c) => `
+          <tr>
+            <td class="strong clip" title="${esc(c.name)}">${esc(c.name)}<br><small>${esc(COURSE.type[c.courseType])}</small></td>
+            <td>${esc(nick(c.creatorNickname))}</td>
+            <td>${esc(regionText(c.region))}</td>
+            <td>${km(c.distanceMeters)}</td>
+            <td>${esc(COURSE.difficulty[c.difficulty])}</td>
+            <td>${num(c.completionCount)}</td>
+            <td>${c.reviewCount ? `${stars(c.averageRating)} <small>${num(c.reviewCount)}</small>` : "–"}</td>
+            <td>${courseStatusChip(c)}</td>
+            <td>${date(c.createdAt)}</td>
+            <td><button class="btn" type="button" data-course="${esc(c.courseId)}">상세</button></td>
+          </tr>`).join("")}</tbody>
+      </table>` : `<div class="empty">조건에 맞는 코스가 없어요</div>`;
+    $("#course-table").onclick = (e) => { const id = e.target.closest("[data-course]")?.dataset.course; if (id) openCourse(id); };
+    const foot = $("#course-foot");
+    foot.innerHTML = `<span>${range(s.page, rows.length, data.totalCount)}개</span>`;
+    foot.append(pager(s.page, data.totalCount, (p) => { s.page = p; loadCourses(); }));
+  } catch (err) { showError(err); }
+}
+
+async function openCourse(id) {
+  let d;
+  try { d = await api(`/api/v1/admin/courses/${encodeURIComponent(id)}`); } catch (err) { return showError(err); }
+  const c = d.course;
+  const active = c.status === "ACTIVE";
+  const start = d.route[0];
+  const rows = (pairs) => `<dl class="rows">${pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  openDrawer(`
+    <header>
+      <div>
+        <h3>${esc(c.name)} ${courseStatusChip(c)}</h3>
+        <p>${esc(COURSE.type[c.courseType])} · ${km(c.distanceMeters)} · ${esc(regionText(c.region))}</p>
+      </div>
+      <button class="close" type="button" data-close aria-label="닫기">${CLOSE}</button>
+    </header>
+    <div class="body">
+      <section class="section"><h4>경로 ${chip("● 출발", "success")} ${chip("● 도착", "danger")}</h4>
+        ${routeSvg(d.route)}
+        ${start ? `<p class="detail"><a href="https://map.kakao.com/link/map/${encodeURIComponent(c.name)},${start.lat},${start.lng}" target="_blank" rel="noopener noreferrer">카카오맵에서 출발점 보기</a></p>` : ""}
+      </section>
+      <section class="section"><h4>코스 정보</h4>${rows([
+        ["등록자", esc(nick(c.creatorNickname))],
+        ["난이도", esc(COURSE.difficulty[c.difficulty])],
+        ["특징", d.tags.length ? `<span class="chips">${d.tags.map((t) => chip(COURSE.tag[t] ?? t)).join("")}</span>` : "–"],
+        ["완주 · 리뷰 · 조회", `완주 ${num(c.completionCount)} · 리뷰 ${num(c.reviewCount)}${c.reviewCount ? ` (★ ${Number(c.averageRating).toFixed(1)})` : ""} · 조회 ${num(d.viewCount)}`],
+        ["등록일", dateTime(c.createdAt)],
+        ["공개 기간", `${date(c.expiresAt)}까지`],
+        ...(c.deleteAt ? [["삭제 예정", dateTime(c.deleteAt)]] : []),
+        ...(c.statusReason === "ADMIN_DELETED" ? [["삭제 사유", esc(d.adminMemo ?? "–")]] : []),
+      ])}</section>
+      ${active ? `<section class="section"><h4><label for="course-memo">삭제 사유</label></h4>
+        <textarea id="course-memo" maxlength="200" placeholder="왜 삭제하는지 적어 두면 나중에 다시 볼 때 편해요 (선택, 운영자만 봐요)"></textarea></section>` : ""}
+    </div>
+    ${active ? `<footer>
+      <span>삭제하면 바로 숨겨지고 24시간 뒤 지워져요</span>
+      <span class="spacer"></span>
+      <button class="btn danger lg" type="button" id="course-delete">코스 삭제</button>
+    </footer>` : ""}`);
+  $("#course-delete")?.addEventListener("click", () => deleteCourse(c.courseId, $("#course-memo").value.trim() || null));
+}
+
+async function deleteCourse(courseId, memo) {
+  if (!await confirmBox("코스를 삭제할까요?", "목록 · 지도 · 검색에서 바로 빠지고 24시간 뒤 완전히 지워져요. 되돌릴 수 없어요.", "삭제")) return;
+  const button = $("#course-delete");
+  button.disabled = true;
+  try {
+    await api(`/api/v1/admin/courses/${encodeURIComponent(courseId)}/delete`, { method: "POST", body: { memo } });
+    toast("코스를 삭제했어요");
+    closeDrawer();
+    loadCourseStats();
+    loadCourses();
+  } catch (err) {
+    button.disabled = false;
     showError(err);
   }
 }

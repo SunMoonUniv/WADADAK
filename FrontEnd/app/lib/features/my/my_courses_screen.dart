@@ -360,9 +360,13 @@ String formatLastRun(DateTime? lastCompletedOn, DateTime now) {
   };
 }
 
-/// 삭제 예정 카드 아래 줄. `내가 삭제함 · 23시간 뒤 삭제` / `기간 만료 · 1시간 안에 삭제`.
+/// 삭제 예정 카드 아래 줄. `내가 삭제함 · 23시간 뒤 삭제` / `기간 만료 · 1시간 안에 삭제` / `운영자가 삭제함 · …`.
 String formatPendingDelete(MyCourseItem course, DateTime now) {
-  final reason = course.hiddenReason == CourseHiddenReason.userDeleted ? '내가 삭제함' : '기간 만료';
+  final reason = switch (course.hiddenReason) {
+    CourseHiddenReason.userDeleted => '내가 삭제함',
+    CourseHiddenReason.adminDeleted => '운영자가 삭제함',
+    _ => '기간 만료',
+  };
   final deleteAt = course.deleteAt;
   if (deleteAt == null) return reason;
   final hours = deleteAt.difference(now).inHours;

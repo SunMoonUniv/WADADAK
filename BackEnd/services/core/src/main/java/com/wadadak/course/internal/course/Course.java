@@ -70,6 +70,9 @@ public class Course extends BaseEntity<UUID> {
     private Instant hiddenAt;
     private Instant expiresAt;
 
+    /** 운영자가 삭제할 때 남긴 사유(선택). 운영자 웹에서만 보인다 */
+    private String adminMemo;
+
     @Version
     private Long version;
 
@@ -159,6 +162,16 @@ public class Course extends BaseEntity<UUID> {
         status = CourseStatus.HIDDEN;
         statusReason = reason;
         hiddenAt = at;
+    }
+
+    /**
+     * 운영자가 삭제한다(운영자 웹 코스 관리). 등록자 삭제와 같은 길: 지금 숨기고 24시간 뒤 배치가 삭제한다.
+     *
+     * @param memo 운영자가 남긴 사유. 없으면 {@code null}
+     */
+    public void deleteByAdmin(String memo, Instant at) {
+        hide(CourseStatusReason.ADMIN_DELETED, at);
+        adminMemo = memo;
     }
 
     /** 삭제를 확정한다(HIDDEN → DELETED). 행은 남기고 숨긴 사유·시각은 그대로 둔다 */
