@@ -1178,7 +1178,10 @@ enum CourseHiddenReason {
   expired('EXPIRED'),
 
   /// 내가 삭제했다(B7).
-  userDeleted('USER_DELETED');
+  userDeleted('USER_DELETED'),
+
+  /// 운영자가 운영자 웹에서 삭제했다.
+  adminDeleted('ADMIN_DELETED');
 
   const CourseHiddenReason(this.apiName);
   final String apiName;

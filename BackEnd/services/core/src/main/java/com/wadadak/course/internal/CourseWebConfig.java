@@ -9,6 +9,6 @@ class CourseWebConfig {
 
     @Bean
     GroupedOpenApi courseApiGroup() {
-        return GroupedOpenApi.builder().group("course").pathsToMatch("/api/v1/courses/**").build();
+        return GroupedOpenApi.builder().group("course").pathsToMatch("/api/v1/courses/**", "/api/v1/admin/courses/**").build();
     }
 }
