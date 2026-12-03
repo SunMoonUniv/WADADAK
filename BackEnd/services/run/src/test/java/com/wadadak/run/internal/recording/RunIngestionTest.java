@@ -302,6 +302,10 @@ class RunIngestionTest {
         assertThat(registered.registeredAt()).isEqualTo(r.registeredAt());
         assertThat(registered.policyVersion()).isEqualTo("2026-10-14");
         assertThat(registered.eventId().version()).isEqualTo(7);
+        // 걸음 입력이 없는 기록: 의심 사유를 기록 컬럼에 저장하고 이벤트에 같은 값을 싣는다
+        assertThat(registered.suspicionReasons()).containsExactly("NO_CADENCE");
+        assertThat(db.queryForObject("SELECT array_to_string(suspicion_reasons, ',') FROM run.records WHERE id=?",String.class,id))
+            .isEqualTo("NO_CADENCE");
         runs.delete(owner,id); runs.delete(owner,id);
         assertThat(events.ofType(RunRecordDeletedEvent.class)).hasSize(1);
         RunRecordDeletedEvent deleted=events.ofType(RunRecordDeletedEvent.class).iterator().next();

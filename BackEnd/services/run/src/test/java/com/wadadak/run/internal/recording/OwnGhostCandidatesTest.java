@@ -196,7 +196,7 @@ class OwnGhostCandidatesTest {
     }
 
     @Test void apiUsesJwtOwnerAndDoesNotExposeRouteOrInputsOrChangeStorage() throws Exception {
-        var before=db.queryForList("SELECT * FROM run.records ORDER BY id");
+        var before=db.queryForList("SELECT to_jsonb(r)::text FROM run.records r ORDER BY id");
         String body=mvc.perform(get("/api/v1/runs/ghost-candidates/own")
                 .param("courseId",courseId.toString()).param("courseVersion","3").param("size","2")
                 .with(jwt().jwt(j->j.subject(owner.toString()))))
@@ -209,7 +209,7 @@ class OwnGhostCandidatesTest {
         mvc.perform(get("/api/v1/runs/ghost-candidates/own").param("courseId",courseId.toString()).param("courseVersion","3")
                 .with(jwt().jwt(j->j.subject(UUID.randomUUID().toString()))))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.content").isEmpty());
-        assertThat(db.queryForList("SELECT * FROM run.records ORDER BY id")).isEqualTo(before);
+        assertThat(db.queryForList("SELECT to_jsonb(r)::text FROM run.records r ORDER BY id")).isEqualTo(before);
         assertThat(db.queryForObject("SELECT count(*) FROM run.inputs",Long.class)).isZero();
     }
 

@@ -198,7 +198,9 @@ class RunService {
         }
         Result result=new Result(id,session.getStartedAt(),calculation.endedAt(),registered,calculation.endReason(),calculation.metrics(),calculation.segments(),calculation.laps(),POLICY_VERSION,raw.getFirst().reason(),calculation.stats(),course,null,ghost);
         var summary=RecordSummary.from(result,RunRouteThumbnail.create(calculation.segments()));
-        RunRecord record=records.save(new RunRecord(id,registered,json.writeValueAsString(result),json.writeValueAsString(summary)));
+        // 이상 기록은 표시만 한다(정책 ERR-08). 판정·랭킹은 그대로 두고 관리자가 core에서 조회한다
+        var suspicion=com.wadadak.run.internal.judging.RunSuspicion.check(course,raw);
+        RunRecord record=records.save(new RunRecord(id,registered,json.writeValueAsString(result),json.writeValueAsString(summary),suspicion));
         publishRegistration(member.get(),record,result);
         session.complete();
     }
@@ -305,7 +307,8 @@ class RunService {
             c==null?null:c.courseId(),c!=null&&c.completed(),result.metrics().distanceM(),
             c==null?0:Math.toIntExact(c.courseElapsedSeconds()),c==null?0:c.courseDistanceMeters(),
             c==null?0:c.recognizedDistanceMeters(),c==null?0:c.progressPercent(),c!=null&&c.reviewEligible(),
-            c==null?null:c.completedAt(),result.startedAt(),result.endedAt(),result.registeredAt(),result.policyVersion()));
+            c==null?null:c.completedAt(),result.startedAt(),result.endedAt(),result.registeredAt(),result.policyVersion(),
+            record.getSuspicionReasons().stream().map(Enum::name).toList()));
         if(c!=null&&c.completed()&&c.completedAt()!=null&&courseRuns.needsTrack(result.id())) // 고도 프로필 없는 코스만(course가 첫 완주로 채운다)
             events.publishEvent(new CourseRunTrackEvent(UuidV7.create(),result.registeredAt(),result.id(),c.courseId(),
                 courseTrack(result.startedAt(),inputs.findAll(result.id()),c.completedAt())));
