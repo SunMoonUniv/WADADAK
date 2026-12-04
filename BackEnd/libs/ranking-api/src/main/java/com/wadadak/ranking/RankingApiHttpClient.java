@@ -12,7 +12,7 @@ import java.util.UUID;
 
 /**
  * {@link RankingApi}의 HTTP 구현체(MSA 분리 2단계, 개발 정책 11.3). 분리 뒤 run 서비스가 core의 내부 API를 부른다.
- * 모놀리스에서는 빈으로 등록하지 않는다(계약 테스트만 직접 만든다). 3단계에서 계약 jar {@code ranking-api}로 옮긴다.
+ * run 서비스가 빈으로 등록한다(CoreApiClientConfig). core는 계약 테스트에서만 직접 만든다.
  */
 public final class RankingApiHttpClient implements RankingApi {
 

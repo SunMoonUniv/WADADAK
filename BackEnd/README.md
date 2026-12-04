@@ -1,7 +1,20 @@
-# 와다닥 백엔드 (MSA 분리 전)
+# 와다닥 백엔드
 
-Spring Boot 4.1 · Spring Modulith 2.1 · Java 21 · PostgreSQL 17 + PostGIS 3.5.
+Spring Boot 4.1 · Spring Modulith 2.1 · Java 21 · PostgreSQL 17 + PostGIS 3.5 · RabbitMQ.
 구조·규칙은 [`개발 정책 v3.md`](../개발%20정책%20v3.md)를 따른다.
+
+## 구성
+
+서비스 2개로 나뉘어 배포된다(개발 정책 11.3). 둘 다 안에서는 Spring Modulith 모듈로 나눈다.
+
+| 서비스 | Gradle | 모듈 | DB |
+| --- | --- | --- | --- |
+| core | `services:core` | member · course · ranking · review · notification | PostgreSQL + PostGIS (모듈별 스키마) |
+| run | `services:run` (코드는 `modules:run`) | run | PostgreSQL (`run` 스키마) |
+
+- 공유 jar: `libs:common-core` · `common-region` · `common-storage`, 이벤트 계약 `libs:event`, run이 쓰는 core 계약 `libs:course-api` · `libs:ranking-api`
+- run → core 동기 호출은 내부 API(`/internal/v1/**`)로 하고, 서비스 사이 이벤트는 RabbitMQ로 주고받는다(각 서비스의 `EventBrokerConfig`).
+- 공용 서버에서는 게이트웨이(Caddy)가 `/api/v1/runs/**`를 run, 나머지를 core로 보낸다([`deploy/README.md`](../deploy/README.md)).
 
 ## 로컬 실행
 
@@ -13,7 +26,7 @@ Spring Boot 4.1 · Spring Modulith 2.1 · Java 21 · PostgreSQL 17 + PostGIS 3.5
    openssl pkey -in .local/jwt/private.pem -pubout -out .local/jwt/public.pem
    ```
    `.local/`은 커밋하지 않는다. 운영은 `JWT_PUBLIC_KEY_LOCATION`·`JWT_PRIVATE_KEY_LOCATION`으로 같은 키 쌍을 넘긴다.
-3. `./gradlew :services:core:bootRun` (run 서비스는 `:services:run:bootRun`. 3단계에서는 core가 run을 함께 담는다)
+3. `./gradlew :services:core:bootRun` (8080). run API(`/api/v1/runs/**`)까지 쓰려면 run 서비스도 띄운다: `./gradlew :services:run:bootRun --args='--server.port=8081'` (core 주소는 `CORE_API_URL`, 기본 `http://localhost:8080`). 로컬에는 게이트웨이가 없어 앱이 run API를 부르려면 run 포트를 따로 가리켜야 한다. 브로커 없이 뜨므로 core ↔ run 이벤트는 오가지 않는다
 4. Swagger: http://localhost:8080/swagger-ui.html
 
 DB는 로컬 PostgreSQL과 겹치지 않게 5433 포트를 쓴다. 접속 정보는 `DB_URL`·`DB_USERNAME`·`DB_PASSWORD`로 바꾼다.
@@ -26,14 +39,17 @@ DB는 로컬 PostgreSQL과 겹치지 않게 5433 포트를 쓴다. 접속 정보
 
 ## 공용 서버
 
-`https://api.leedohyunn8n.shop` (Swagger: [`/swagger-ui.html`](https://api.leedohyunn8n.shop/swagger-ui.html)). main에 머지되면 팀 공용 서버 PC에 자동 배포된다(`services/core/Dockerfile`, `backend.yml`의 deploy 작업). 서버 PC 준비·운영은 [`deploy/README.md`](../deploy/README.md).
+`https://api.leedohyunn8n.shop` (Swagger: [`/swagger-ui.html`](https://api.leedohyunn8n.shop/swagger-ui.html)). main에 머지되면 core는 core PC, run은 run PC에 자동 배포된다(`services/core/Dockerfile` · `services/run/Dockerfile`, `backend.yml`의 deploy 작업). 서버 PC 준비·운영은 [`deploy/README.md`](../deploy/README.md).
 
 ## 테스트
 
 `./gradlew test` — Docker가 떠 있어야 한다(Testcontainers).
 
-- `ModularityTests`: 모듈 경계 검사(`verify()`)
+- `ModularityTests` · `RunServiceModularityTests`: 서비스별 모듈 경계 검사(`verify()`)
 - `{Module}ModuleTests`: 모듈 단독 기동(`@ApplicationModuleTest`)
+- `InternalApiContractTests`: core 내부 API와 계약 jar의 HTTP 구현체가 맞는지
+- `EventBrokerTests`(core · run): 서비스 사이 이벤트가 RabbitMQ로 오가는지(Testcontainers)
+- `RunServiceApplicationTests`: run 서비스가 run 마이그레이션만 적용한 빈 DB에서 뜨는지
 
 ## 모듈 추가 체크
 
