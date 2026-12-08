@@ -1,5 +1,26 @@
-/// User-approved estimate. Only measured horizontal running distance is used.
-double? estimateRunCalories(double? weightKg, double distanceM) {
+import 'run_lap.dart';
+
+/// Calculation version whose calories use CALORIE_V2 (ACSM oxygen cost).
+const runCaloriesV2Version = 'PACE_V5';
+
+/// Walk/run switch speed (about 7.2 km/h). Slower travels use the walking cost.
+const runCaloriesWalkMaxMps = 2.0;
+
+/// Estimated calories. Keep the order of operations identical to the server
+/// RunCalories so app and server produce the same value.
+///
+/// - CALORIE_V1 (PACE_V4 or older, or no version): weight × distance (km).
+///   Older records are never recalculated with the new formula.
+/// - CALORIE_V2 (PACE_V5): per moving travel, ACSM walking (0.1) or running
+///   (0.2) ml/kg/m plus resting 3.5 ml/kg/min, then 0.9 ml/kg per metre of
+///   measured elevation gain. Stops, pauses and GPS gaps add nothing.
+double? estimateRunCalories(
+  double? weightKg,
+  double distanceM, {
+  String? version,
+  Iterable<RunTravel> travels = const [],
+  double? elevationGainM,
+}) {
   if (weightKg == null ||
       !weightKg.isFinite ||
       weightKg < 20 ||
@@ -8,7 +29,20 @@ double? estimateRunCalories(double? weightKg, double distanceM) {
       distanceM < 0) {
     return null;
   }
-  return weightKg * distanceM / 1000;
+  if (version != runCaloriesV2Version) return weightKg * distanceM / 1000;
+  var oxygen = 0.0;
+  for (final t in travels) {
+    final dt = t.endMs - t.startMs;
+    if (dt <= 0) continue;
+    final perMeter = t.distanceM * 1000 < runCaloriesWalkMaxMps * dt
+        ? 0.1
+        : 0.2;
+    oxygen += perMeter * t.distanceM + 3.5 * dt / 60000.0;
+  }
+  if (elevationGainM != null && elevationGainM > 0) {
+    oxygen += 0.9 * elevationGainM;
+  }
+  return oxygen * weightKg / 200.0;
 }
 
 String formatRunCalories(double? calories, {bool unit = true}) =>

@@ -5,7 +5,6 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import '../domain/recording_models.dart';
-import '../domain/run_calories.dart';
 import '../domain/run_result_stats.dart';
 import '../domain/run_voice.dart';
 import '../domain/ghost_run.dart';
@@ -712,6 +711,7 @@ class RunLocalStore implements RunStore, RunHistoryStore, RunGhostStore {
     final startedAt = DateTime.parse(row['started_at'] as String);
     final ms = row['checkpoint_ms'] as int;
     final calculator = RunCalculator.replay(inputs);
+    final stats = calculator.resultStats(inputs);
     return {
       'id': row['id'],
       'startedAt': startedAt.toUtc().toIso8601String(),
@@ -723,12 +723,13 @@ class RunLocalStore implements RunStore, RunHistoryStore, RunGhostStore {
       'metrics': {
         ...calculator.at(ms).toJson(),
         'weightKg': inputs.firstOrNull?.weightKg,
-        'estimatedCaloriesKcal': estimateRunCalories(
+        'estimatedCaloriesKcal': calculator.caloriesFor(
           inputs.firstOrNull?.weightKg,
-          calculator.at(ms).distanceM,
+          inputs.firstOrNull?.reason,
+          elevationGainM: stats.elevationGainM,
         ),
       },
-      'stats': calculator.resultStats(inputs).toJson(),
+      'stats': stats.toJson(),
       'calculationVersion': inputs.firstOrNull?.reason,
     };
   }

@@ -5,12 +5,16 @@ import 'recording_models.dart';
 /// PACE_V4 derived coordinates. Raw inputs and time/sequence values are retained.
 /// Keep this algorithm identical to the server GpsPathFilter.
 class GpsPathFilter {
+  /// PACE_V5는 PACE_V4와 같은 경로·이동 계산에 칼로리 공식(CALORIE_V2)만 바뀐 버전이다.
+  static bool filters(String? version) =>
+      version == 'PACE_V4' || version == 'PACE_V5';
+
   bool _enabled = false;
   RunInput? _before, _pending, _stationary;
   final List<RunInput> _deferred = [];
 
   List<RunInput> add(RunInput p) {
-    if (p.kind == RunKind.start) _enabled = p.reason == 'PACE_V4';
+    if (p.kind == RunKind.start) _enabled = filters(p.reason);
     if (!_enabled) return [p];
     final out = <RunInput>[];
     if (p.kind == RunKind.cadence ||

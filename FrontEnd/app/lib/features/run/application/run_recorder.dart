@@ -85,7 +85,7 @@ class RunRecorder {
       kind: RunKind.start,
       elapsedMs: 0,
       measuredAt: run.startedAt,
-      reason: motionFiltering ? 'PACE_V4' : null,
+      reason: motionFiltering ? 'PACE_V5' : null,
       weightKg: weightKg,
     );
     await _persist(() => store.create(run, start));
@@ -573,7 +573,7 @@ class RunRecorder {
       kind: RunKind.start,
       elapsedMs: 0,
       measuredAt: run.startedAt,
-      reason: motionFiltering ? 'PACE_V4' : null,
+      reason: motionFiltering ? 'PACE_V5' : null,
       weightKg: intent.weightKg,
     );
     await _persist(() => store.create(run, start));

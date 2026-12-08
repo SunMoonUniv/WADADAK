@@ -7,7 +7,9 @@ import 'run_lap.dart';
 /// PACE_V4 also normalizes small GPS jitter; older versions retain their replay.
 class MotionPace {
   static bool usesMotion(String? version) =>
-      version == 'PACE_V2' || version == 'PACE_V3' || version == 'PACE_V4';
+      version == 'PACE_V2' ||
+      version == 'PACE_V3' ||
+      GpsPathFilter.filters(version);
   bool _balanced = false;
   RunInput? _suspect;
   RunInput? _rawPrevious;
@@ -34,7 +36,7 @@ class MotionPace {
   void _addNormalized(RunInput p) {
     if (ended) return;
     if (p.kind == RunKind.start) {
-      _balanced = p.reason == 'PACE_V3' || p.reason == 'PACE_V4';
+      _balanced = p.reason == 'PACE_V3' || GpsPathFilter.filters(p.reason);
     }
     if (!_balanced ||
         p.kind == RunKind.start ||

@@ -123,13 +123,15 @@ public final class FreeRunCalculator {
         if (v2) { distanceM = motion.distanceM; segments = motion.segments; }
         long movingMs = v2 ? motion.movingMs(lastMs, activeMs) : activeMs;
         List<Lap> laps = laps(v2?motion.travels:travels,distanceM,lastMs,pauses,motion,v2);
+        ResultStats stats = RunResultStatsCalculator.calculate(inputs,v2?motion.samples:samples,laps);
         Double weight = inputs.getFirst().weightKg();
-        Double calories = weight == null ? null : weight * distanceM / 1000.0;
+        Double calories = RunCalories.estimate(inputs.getFirst().reason(), weight, distanceM,
+            v2?motion.travels:travels, stats.elevationGainM());
         return new Calculation(new Metrics(distanceM, lastMs, activeMs, gaps,
             distanceM > 0 && movingMs > 0 ? movingMs/distanceM : null, movingMs,
             distanceM > 0 ? lastMs/distanceM : null, coverage>0?steps*60000.0/coverage:null, coverage, steps, weight, calories),
             segments, end.measuredAt(), end.reason(), laps,
-            RunResultStatsCalculator.calculate(inputs,v2?motion.samples:samples,laps), v2?motion.samples:samples, List.copyOf(cadence));
+            stats, v2?motion.samples:samples, List.copyOf(cadence));
     }
     static double distance(GeoPoint a, GeoPoint b) {
         return a.distanceMeters(b);

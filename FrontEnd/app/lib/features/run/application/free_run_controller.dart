@@ -272,9 +272,12 @@ class FreeRunController extends ChangeNotifier {
           ? '측정 없음'
           : '측정 완료',
       distanceMeters: metrics.distanceM,
-      estimatedCaloriesKcal: estimateRunCalories(
+      estimatedCaloriesKcal: calculator.caloriesFor(
         run.weightKg,
-        metrics.distanceM,
+        run.inputs.firstOrNull?.reason,
+        elevationGainM: calculator
+            .liveElevationStats(run.inputs)
+            .elevationGainM,
       ),
       ghostPending: run.ghost != null,
       inputs: run.inputs

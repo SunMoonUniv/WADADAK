@@ -83,7 +83,7 @@ class RouteGuidance {
 
   /// 같은 기록의 입력 목록을 계속 넘긴다. 새 입력만 보고 할 일을 돌려준다. `SEGMENT_END`·`END` 뒤는 안내하지 않는다
   List<GuidanceCue> feed(List<RunInput> raw) {
-    final filtered = raw.isNotEmpty && raw.first.reason == 'PACE_V4';
+    final filtered = raw.isNotEmpty && GpsPathFilter.filters(raw.first.reason);
     for (; _rawFed < raw.length; _rawFed++) {
       if (filtered) {
         _inputs.addAll(_pathFilter.add(raw[_rawFed]));
