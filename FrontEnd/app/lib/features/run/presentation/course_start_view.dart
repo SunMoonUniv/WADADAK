@@ -227,8 +227,12 @@ class _CourseStartViewState extends State<CourseStartView> {
                     WdButton('코스 시작 다시 확인', onPressed: widget.onStart)
                   else
                     RunHoldToStart(
-                      label: widget.ghost ? '고스트 대결 시작' : '코스 러닝 시작',
-                      onStart: near ? widget.onStart : null,
+                      label: start.mocked
+                          ? '모의 위치를 끄고 시작하세요'
+                          : widget.ghost
+                          ? '고스트 대결 시작'
+                          : '코스 러닝 시작',
+                      onStart: near && !start.mocked ? widget.onStart : null,
                     ),
                   WdButton(
                     '취소',
