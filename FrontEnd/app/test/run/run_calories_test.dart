@@ -37,6 +37,10 @@ void main() {
           for (final t in c['climbs'] as List)
             RunClimb(t[0] as int, t[1] as int, (t[2] as num).toDouble()),
         ],
+        descents: [
+          for (final t in (c['descents'] as List?) ?? const [])
+            RunClimb(t[0] as int, t[1] as int, (t[2] as num).toDouble()),
+        ],
       );
       final expected = c['expected'] as num?;
       expect(actual, expected == null ? isNull : closeTo(expected, 1e-9));
@@ -58,6 +62,9 @@ void main() {
         stats.climbs.fold<double>(0, (sum, climb) => sum + climb.heightM),
         closeTo(stats.elevationGainM ?? 0, 1e-9),
       );
+      if ((c['name'] as String).contains('descent')) {
+        expect(stats.descents, isNotEmpty);
+      }
       expect(
         calc.distanceM,
         closeTo((expected['distanceM'] as num).toDouble(), 1e-6),
@@ -66,7 +73,7 @@ void main() {
         calc.caloriesFor(
           inputs.first.weightKg,
           inputs.first.reason,
-          climbs: calc.resultStats(inputs).climbs,
+          stats: stats,
         ),
         closeTo((expected['estimatedCaloriesKcal'] as num).toDouble(), 1e-6),
       );

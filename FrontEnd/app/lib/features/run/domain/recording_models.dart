@@ -397,17 +397,18 @@ class RunCalculator {
   }
 
   /// Estimated calories for [version] (the START calculation version).
-  /// [climbs] come from the result or live elevation stats.
+  /// [stats] (result or live elevation stats) give the climbs and descents.
   double? caloriesFor(
     double? weightKg,
     String? version, {
-    List<RunClimb> climbs = const [],
+    RunResultStats? stats,
   }) => estimateRunCalories(
     weightKg,
     distanceM,
     version: version,
     travels: _v2 ? _motion.travels : _travels,
-    climbs: climbs,
+    climbs: stats?.climbs ?? const [],
+    descents: stats?.descents ?? const [],
   );
 
   RunMetrics at(int ms) {

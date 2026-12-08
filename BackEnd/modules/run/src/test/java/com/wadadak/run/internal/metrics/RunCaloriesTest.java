@@ -47,7 +47,9 @@ class RunCaloriesTest {
             Double weight=c.get("weightKg").isNull()?null:c.get("weightKg").asDouble();
             var climbs=new ArrayList<RunCalories.Climb>();
             for (var t : c.get("climbs")) climbs.add(new RunCalories.Climb(t.get(0).asLong(),t.get(1).asLong(),t.get(2).asDouble()));
-            Double actual=RunCalories.estimate(c.get("version").asString(),weight,c.get("distanceM").asDouble(),travels,climbs);
+            var descents=new ArrayList<RunCalories.Climb>();
+            if (c.has("descents")) for (var t : c.get("descents")) descents.add(new RunCalories.Climb(t.get(0).asLong(),t.get(1).asLong(),t.get(2).asDouble()));
+            Double actual=RunCalories.estimate(c.get("version").asString(),weight,c.get("distanceM").asDouble(),travels,climbs,descents);
             if (c.get("expected").isNull()) assertThat(actual).as(c.get("name").asString()).isNull();
             else assertThat(actual).as(c.get("name").asString()).isCloseTo(c.get("expected").asDouble(),within(1e-9));
         }

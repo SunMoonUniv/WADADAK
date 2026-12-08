@@ -116,9 +116,9 @@ RunHistoryRow _fromLocal(recording.LocalRun r) {
       'estimatedCaloriesKcal': calculator!.caloriesFor(
         r.weightKg,
         version,
-        climbs: version == runCaloriesV2Version
-            ? calculator.resultStats(r.inputs).climbs
-            : const [],
+        stats: version == runCaloriesV2Version
+            ? calculator.resultStats(r.inputs)
+            : null,
       ),
   };
   return _row(r.id, r.startedAt, enriched, r.syncState, null, null);

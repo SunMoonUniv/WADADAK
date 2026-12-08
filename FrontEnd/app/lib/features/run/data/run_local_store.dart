@@ -726,7 +726,7 @@ class RunLocalStore implements RunStore, RunHistoryStore, RunGhostStore {
         'estimatedCaloriesKcal': calculator.caloriesFor(
           inputs.firstOrNull?.weightKg,
           inputs.firstOrNull?.reason,
-          climbs: stats.climbs,
+          stats: stats,
         ),
       },
       'stats': stats.toJson(),

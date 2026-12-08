@@ -8,7 +8,13 @@ const runCaloriesV2Version = 'PACE_V5';
 /// Walk/run switch speed (about 7.2 km/h). Slower travels use the walking cost.
 const runCaloriesWalkMaxMps = 2.0;
 
-/// One climb counted in the elevation gain. Times are elapsed ms.
+/// Descent saving per metre down: 0.9 ml/kg when nearly flat, 2.5 less per
+/// unit grade, none from a 36% grade (Minetti 2002 curve, approximated).
+const runCaloriesDescentMlPerKgM = 0.9;
+const runCaloriesDescentGradeLoss = 2.5;
+
+/// One climb counted in the elevation gain (or a descent found the same way
+/// on flipped heights). Times are elapsed ms; the height is positive.
 class RunClimb {
   const RunClimb(this.startMs, this.endMs, this.heightM);
   final int startMs, endMs;
@@ -27,14 +33,17 @@ bool _walking(RunTravel t) =>
 ///   1.5 + 1.5·v² W/kg (20.92 J per ml O2); running travels use ACSM
 ///   0.2 ml/kg/m plus resting 3.5 ml/kg/min. Each counted climb adds its
 ///   height × (1.8 walking / 0.9 running ml/kg/m), weighted by the walking and
-///   running travel time inside the climb. Stops, pauses and GPS gaps add
-///   nothing.
+///   running travel time inside the climb. Each descent subtracts its height ×
+///   max(0, 0.9 − 2.5 × grade), grade = height ÷ travel distance inside the
+///   descent; no travel there means no subtraction. Stops, pauses and GPS gaps
+///   add nothing.
 double? estimateRunCalories(
   double? weightKg,
   double distanceM, {
   String? version,
   Iterable<RunTravel> travels = const [],
   Iterable<RunClimb> climbs = const [],
+  Iterable<RunClimb> descents = const [],
 }) {
   if (weightKg == null ||
       !weightKg.isFinite ||
@@ -72,6 +81,26 @@ double? estimateRunCalories(
     oxygen += walkMs + runMs == 0
         ? 0.9 * c.heightM
         : c.heightM * (1.8 * walkMs + 0.9 * runMs) / (walkMs + runMs);
+  }
+  for (final d in descents) {
+    if (!(d.heightM > 0)) continue;
+    var distance = 0.0;
+    for (final t in travels) {
+      final dt = t.endMs - t.startMs;
+      final overlap =
+          math.min<int>(t.endMs, d.endMs) - math.max<int>(t.startMs, d.startMs);
+      if (dt <= 0 || overlap <= 0) continue;
+      distance += t.distanceM * overlap / dt;
+    }
+    // Without travel the grade is unknown, so nothing is subtracted.
+    if (!(distance > 0)) continue;
+    oxygen -=
+        d.heightM *
+        math.max<double>(
+          0,
+          runCaloriesDescentMlPerKgM -
+              runCaloriesDescentGradeLoss * d.heightM / distance,
+        );
   }
   return oxygen * weightKg / 200.0;
 }
