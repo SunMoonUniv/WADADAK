@@ -17,6 +17,10 @@ public final class RunResultStatsCalculator {
         return motion.samples;
     }
     static ResultStats calculate(List<Input> inputs, List<List<Input>> segments, List<Lap> laps) {
+        return calculate(inputs, segments, laps, null);
+    }
+    /** @param climbs null이 아니면 누적 상승에 더한 오르막마다 (시작·끝 시각, 높이)를 담는다. 칼로리 걷기/달리기 오르막 구분에 쓴다 */
+    static ResultStats calculate(List<Input> inputs, List<List<Input>> segments, List<Lap> laps, List<RunCalories.Climb> climbs) {
         segments = analysisSegments(inputs, segments);
         List<Long> gaps = gapTimes(inputs);
         Lap best = null;
@@ -55,10 +59,10 @@ public final class RunResultStatsCalculator {
             if (blocks.getFirst().barometric()) {
                 // 기압 구간은 구간 안에서 먼저 더한다(Dart와 같은 덧셈 순서)
                 double segmentGain = 0, segmentCovered = 0;
-                for (ElevationBlock b : blocks) { segmentGain += gain(b.points(),true); segmentCovered += b.coveredM(); }
+                for (ElevationBlock b : blocks) { segmentGain += gain(b.points(),true,climbs); segmentCovered += b.coveredM(); }
                 usedPressure = true; covered += segmentCovered; gain += segmentGain;
             } else {
-                for (ElevationBlock b : blocks) { usedGps = true; covered += b.coveredM(); gain += gain(b.points(),false); }
+                for (ElevationBlock b : blocks) { usedGps = true; covered += b.coveredM(); gain += gain(b.points(),false,climbs); }
             }
         }
         return new ResultStats(VERSION, measured ? gain : null,
@@ -209,7 +213,7 @@ public final class RunResultStatsCalculator {
         }
         return result;
     }
-    private static double gain(List<ElevationPoint> points, boolean barometric) {
+    private static double gain(List<ElevationPoint> points, boolean barometric, List<RunCalories.Climb> climbs) {
         List<Double> heights = new ArrayList<>();
         List<Double> errors = new ArrayList<>();
         List<Double> distances = new ArrayList<>();
@@ -256,7 +260,10 @@ public final class RunResultStatsCalculator {
             } else {
                 if (heights.get(crest) > heights.get(peak)) peak = crest;
                 if (heights.get(peak) - heights.get(floor) >= threshold(barometric,errors,peak,floor) && supported(points,distances,peak,floor)) {
-                    if (heights.get(peak) - heights.get(valley) >= threshold(barometric,errors,valley,peak)) total += heights.get(peak) - heights.get(valley);
+                    if (heights.get(peak) - heights.get(valley) >= threshold(barometric,errors,valley,peak)) {
+                        total += heights.get(peak) - heights.get(valley);
+                        if (climbs != null) climbs.add(new RunCalories.Climb(points.get(valley).elapsedMs(),points.get(peak).elapsedMs(),heights.get(peak) - heights.get(valley)));
+                    }
                     valley = floor; peak = crest; rising = false;
                 }
             }
@@ -266,8 +273,11 @@ public final class RunResultStatsCalculator {
             heights.get(last) - heights.get(valley) >= threshold(barometric,errors,valley,last) && supported(points,distances,valley,last)) {
             if (!rising || peak == null || heights.get(last) > heights.get(peak)) { rising = true; peak = last; }
         }
-        return total + (rising && peak != null && valley != null && heights.get(peak) - heights.get(valley) >= threshold(barometric,errors,valley,peak)
-            ? heights.get(peak) - heights.get(valley) : 0);
+        if (rising && peak != null && valley != null && heights.get(peak) - heights.get(valley) >= threshold(barometric,errors,valley,peak)) {
+            if (climbs != null) climbs.add(new RunCalories.Climb(points.get(valley).elapsedMs(),points.get(peak).elapsedMs(),heights.get(peak) - heights.get(valley)));
+            return total + (heights.get(peak) - heights.get(valley));
+        }
+        return total;
     }
     private static double threshold(boolean barometric, List<Double> errors, int a, int b) {
         if (barometric) return 1.5;

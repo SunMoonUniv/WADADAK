@@ -1,5 +1,5 @@
 {
- "description": "CALORIE_V2(PACE_V5) 공통 시험 자료. formula는 손으로 계산한 공식 값, runs는 실제 입력을 앱·서버가 같은 값으로 계산하는지 본다.",
+ "description": "CALORIE_V2(PACE_V5) 공통 시험 자료. formula는 공식 값(climbs = [시작ms, 끝ms, 높이m]), runs는 실제 입력을 앱·서버가 같은 값으로 계산하는지 본다.",
  "formula": [
   {
    "name": "v1_weight_times_km",
@@ -13,8 +13,14 @@
      5000
     ]
    ],
-   "elevationGainM": 40,
-   "expected": 325
+   "expected": 325.0,
+   "climbs": [
+    [
+     0,
+     1800000,
+     40
+    ]
+   ]
   },
   {
    "name": "v2_flat_run_5km_30min",
@@ -28,8 +34,8 @@
      5000
     ]
    ],
-   "elevationGainM": null,
-   "expected": 359.125
+   "expected": 359.125,
+   "climbs": []
   },
   {
    "name": "v2_uphill_adds_gain",
@@ -43,8 +49,14 @@
      5000
     ]
    ],
-   "elevationGainM": 40,
-   "expected": 370.825
+   "expected": 370.825,
+   "climbs": [
+    [
+     0,
+     1800000,
+     40
+    ]
+   ]
   },
   {
    "name": "v2_walk_1km_12m30s_pandolf",
@@ -58,8 +70,8 @@
      1000
     ]
    ],
-   "elevationGainM": 0,
-   "expected": 48.54804015296366
+   "expected": 48.54804015296366,
+   "climbs": []
   },
   {
    "name": "v2_exact_2mps_is_running",
@@ -73,8 +85,8 @@
      2
     ]
    ],
-   "elevationGainM": null,
-   "expected": 0.14895833333333333
+   "expected": 0.14895833333333333,
+   "climbs": []
   },
   {
    "name": "v2_zero_length_travel_ignored",
@@ -88,8 +100,8 @@
      0
     ]
    ],
-   "elevationGainM": null,
-   "expected": 0
+   "expected": 0.0,
+   "climbs": []
   },
   {
    "name": "missing_weight",
@@ -103,8 +115,8 @@
      5000
     ]
    ],
-   "elevationGainM": null,
-   "expected": null
+   "expected": null,
+   "climbs": []
   },
   {
    "name": "v2_brisk_walk_6_4kmh_1km",
@@ -118,8 +130,76 @@
      1000
     ]
    ],
-   "elevationGainM": null,
-   "expected": 54.69890685005916
+   "expected": 54.69890685005916,
+   "climbs": []
+  },
+  {
+   "name": "v2_walking_climb_uses_1_8",
+   "version": "PACE_V5",
+   "weightKg": 65,
+   "distanceM": 1000,
+   "travels": [
+    [
+     0,
+     750000,
+     1000
+    ]
+   ],
+   "climbs": [
+    [
+     0,
+     750000,
+     20
+    ]
+   ],
+   "expected": 60.24804015296366
+  },
+  {
+   "name": "v2_climb_half_walk_half_run",
+   "version": "PACE_V5",
+   "weightKg": 65,
+   "distanceM": 1300,
+   "travels": [
+    [
+     0,
+     300000,
+     1000
+    ],
+    [
+     300000,
+     600000,
+     300
+    ]
+   ],
+   "climbs": [
+    [
+     150000,
+     450000,
+     10
+    ]
+   ],
+   "expected": 89.05683556405354
+  },
+  {
+   "name": "v2_climb_without_travel_uses_0_9",
+   "version": "PACE_V5",
+   "weightKg": 65,
+   "distanceM": 2,
+   "travels": [
+    [
+     0,
+     1000,
+     2
+    ]
+   ],
+   "climbs": [
+    [
+     5000,
+     10000,
+     3
+    ]
+   ],
+   "expected": 1.0264583333333335
   }
  ],
  "runs": [
@@ -7413,6 +7493,2752 @@
    "expected": {
     "distanceM": 514.7003713849817,
     "estimatedCaloriesKcal": 33.45552414002382
+   }
+  },
+  {
+   "name": "v2_walk_uphill_uses_1_8",
+   "startedAt": "2026-12-08T00:00:00Z",
+   "inputs": [
+    {
+     "kind": "START",
+     "elapsedMs": 0,
+     "reason": "PACE_V5",
+     "weightKg": 65,
+     "seq": 0,
+     "measuredAt": "2026-12-08T00:00:00Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 0,
+     "location": {
+      "lat": 36.0,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.0,
+     "altitudeAccuracyM": 2,
+     "seq": 1,
+     "measuredAt": "2026-12-08T00:00:00Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 1000,
+     "location": {
+      "lat": 36.000011691173164,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.056,
+     "altitudeAccuracyM": 2,
+     "seq": 2,
+     "measuredAt": "2026-12-08T00:00:01Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 2000,
+     "location": {
+      "lat": 36.00002338234633,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.111,
+     "altitudeAccuracyM": 2,
+     "seq": 3,
+     "measuredAt": "2026-12-08T00:00:02Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 3000,
+     "location": {
+      "lat": 36.00003507351949,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.167,
+     "altitudeAccuracyM": 2,
+     "seq": 4,
+     "measuredAt": "2026-12-08T00:00:03Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 4000,
+     "location": {
+      "lat": 36.000046764692655,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.222,
+     "altitudeAccuracyM": 2,
+     "seq": 5,
+     "measuredAt": "2026-12-08T00:00:04Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 5000,
+     "location": {
+      "lat": 36.00005845586582,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.278,
+     "altitudeAccuracyM": 2,
+     "seq": 6,
+     "measuredAt": "2026-12-08T00:00:05Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 6000,
+     "location": {
+      "lat": 36.00007014703898,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.333,
+     "altitudeAccuracyM": 2,
+     "seq": 7,
+     "measuredAt": "2026-12-08T00:00:06Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 7000,
+     "location": {
+      "lat": 36.00008183821215,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.389,
+     "altitudeAccuracyM": 2,
+     "seq": 8,
+     "measuredAt": "2026-12-08T00:00:07Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 8000,
+     "location": {
+      "lat": 36.00009352938532,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.444,
+     "altitudeAccuracyM": 2,
+     "seq": 9,
+     "measuredAt": "2026-12-08T00:00:08Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 9000,
+     "location": {
+      "lat": 36.00010522055848,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.5,
+     "altitudeAccuracyM": 2,
+     "seq": 10,
+     "measuredAt": "2026-12-08T00:00:09Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 10000,
+     "location": {
+      "lat": 36.000116911731645,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.556,
+     "altitudeAccuracyM": 2,
+     "seq": 11,
+     "measuredAt": "2026-12-08T00:00:10Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 11000,
+     "location": {
+      "lat": 36.00012860290481,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.611,
+     "altitudeAccuracyM": 2,
+     "seq": 12,
+     "measuredAt": "2026-12-08T00:00:11Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 12000,
+     "location": {
+      "lat": 36.00014029407797,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.667,
+     "altitudeAccuracyM": 2,
+     "seq": 13,
+     "measuredAt": "2026-12-08T00:00:12Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 13000,
+     "location": {
+      "lat": 36.00015198525114,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.722,
+     "altitudeAccuracyM": 2,
+     "seq": 14,
+     "measuredAt": "2026-12-08T00:00:13Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 14000,
+     "location": {
+      "lat": 36.0001636764243,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.778,
+     "altitudeAccuracyM": 2,
+     "seq": 15,
+     "measuredAt": "2026-12-08T00:00:14Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 15000,
+     "location": {
+      "lat": 36.000175367597464,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.833,
+     "altitudeAccuracyM": 2,
+     "seq": 16,
+     "measuredAt": "2026-12-08T00:00:15Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 16000,
+     "location": {
+      "lat": 36.00018705877063,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.889,
+     "altitudeAccuracyM": 2,
+     "seq": 17,
+     "measuredAt": "2026-12-08T00:00:16Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 17000,
+     "location": {
+      "lat": 36.00019874994379,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 0.944,
+     "altitudeAccuracyM": 2,
+     "seq": 18,
+     "measuredAt": "2026-12-08T00:00:17Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 18000,
+     "location": {
+      "lat": 36.000210441116955,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.0,
+     "altitudeAccuracyM": 2,
+     "seq": 19,
+     "measuredAt": "2026-12-08T00:00:18Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 19000,
+     "location": {
+      "lat": 36.00022213229012,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.056,
+     "altitudeAccuracyM": 2,
+     "seq": 20,
+     "measuredAt": "2026-12-08T00:00:19Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 20000,
+     "location": {
+      "lat": 36.00023382346328,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.111,
+     "altitudeAccuracyM": 2,
+     "seq": 21,
+     "measuredAt": "2026-12-08T00:00:20Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 21000,
+     "location": {
+      "lat": 36.00024551463645,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.167,
+     "altitudeAccuracyM": 2,
+     "seq": 22,
+     "measuredAt": "2026-12-08T00:00:21Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 22000,
+     "location": {
+      "lat": 36.00025720580961,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.222,
+     "altitudeAccuracyM": 2,
+     "seq": 23,
+     "measuredAt": "2026-12-08T00:00:22Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 23000,
+     "location": {
+      "lat": 36.00026889698278,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.278,
+     "altitudeAccuracyM": 2,
+     "seq": 24,
+     "measuredAt": "2026-12-08T00:00:23Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 24000,
+     "location": {
+      "lat": 36.000280588155945,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.333,
+     "altitudeAccuracyM": 2,
+     "seq": 25,
+     "measuredAt": "2026-12-08T00:00:24Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 25000,
+     "location": {
+      "lat": 36.00029227932911,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.389,
+     "altitudeAccuracyM": 2,
+     "seq": 26,
+     "measuredAt": "2026-12-08T00:00:25Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 26000,
+     "location": {
+      "lat": 36.00030397050227,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.444,
+     "altitudeAccuracyM": 2,
+     "seq": 27,
+     "measuredAt": "2026-12-08T00:00:26Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 27000,
+     "location": {
+      "lat": 36.00031566167544,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.5,
+     "altitudeAccuracyM": 2,
+     "seq": 28,
+     "measuredAt": "2026-12-08T00:00:27Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 28000,
+     "location": {
+      "lat": 36.0003273528486,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.556,
+     "altitudeAccuracyM": 2,
+     "seq": 29,
+     "measuredAt": "2026-12-08T00:00:28Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 29000,
+     "location": {
+      "lat": 36.000339044021764,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.611,
+     "altitudeAccuracyM": 2,
+     "seq": 30,
+     "measuredAt": "2026-12-08T00:00:29Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 30000,
+     "location": {
+      "lat": 36.00035073519493,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.667,
+     "altitudeAccuracyM": 2,
+     "seq": 31,
+     "measuredAt": "2026-12-08T00:00:30Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 31000,
+     "location": {
+      "lat": 36.00036242636809,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.722,
+     "altitudeAccuracyM": 2,
+     "seq": 32,
+     "measuredAt": "2026-12-08T00:00:31Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 32000,
+     "location": {
+      "lat": 36.000374117541256,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.778,
+     "altitudeAccuracyM": 2,
+     "seq": 33,
+     "measuredAt": "2026-12-08T00:00:32Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 33000,
+     "location": {
+      "lat": 36.00038580871442,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.833,
+     "altitudeAccuracyM": 2,
+     "seq": 34,
+     "measuredAt": "2026-12-08T00:00:33Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 34000,
+     "location": {
+      "lat": 36.00039749988758,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.889,
+     "altitudeAccuracyM": 2,
+     "seq": 35,
+     "measuredAt": "2026-12-08T00:00:34Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 35000,
+     "location": {
+      "lat": 36.00040919106075,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 1.944,
+     "altitudeAccuracyM": 2,
+     "seq": 36,
+     "measuredAt": "2026-12-08T00:00:35Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 36000,
+     "location": {
+      "lat": 36.00042088223391,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.0,
+     "altitudeAccuracyM": 2,
+     "seq": 37,
+     "measuredAt": "2026-12-08T00:00:36Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 37000,
+     "location": {
+      "lat": 36.000432573407075,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.056,
+     "altitudeAccuracyM": 2,
+     "seq": 38,
+     "measuredAt": "2026-12-08T00:00:37Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 38000,
+     "location": {
+      "lat": 36.00044426458024,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.111,
+     "altitudeAccuracyM": 2,
+     "seq": 39,
+     "measuredAt": "2026-12-08T00:00:38Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 39000,
+     "location": {
+      "lat": 36.00045595575341,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.167,
+     "altitudeAccuracyM": 2,
+     "seq": 40,
+     "measuredAt": "2026-12-08T00:00:39Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 40000,
+     "location": {
+      "lat": 36.00046764692657,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.222,
+     "altitudeAccuracyM": 2,
+     "seq": 41,
+     "measuredAt": "2026-12-08T00:00:40Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 41000,
+     "location": {
+      "lat": 36.00047933809974,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.278,
+     "altitudeAccuracyM": 2,
+     "seq": 42,
+     "measuredAt": "2026-12-08T00:00:41Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 42000,
+     "location": {
+      "lat": 36.0004910292729,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.333,
+     "altitudeAccuracyM": 2,
+     "seq": 43,
+     "measuredAt": "2026-12-08T00:00:42Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 43000,
+     "location": {
+      "lat": 36.000502720446065,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.389,
+     "altitudeAccuracyM": 2,
+     "seq": 44,
+     "measuredAt": "2026-12-08T00:00:43Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 44000,
+     "location": {
+      "lat": 36.00051441161923,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.444,
+     "altitudeAccuracyM": 2,
+     "seq": 45,
+     "measuredAt": "2026-12-08T00:00:44Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 45000,
+     "location": {
+      "lat": 36.00052610279239,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.5,
+     "altitudeAccuracyM": 2,
+     "seq": 46,
+     "measuredAt": "2026-12-08T00:00:45Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 46000,
+     "location": {
+      "lat": 36.000537793965556,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.556,
+     "altitudeAccuracyM": 2,
+     "seq": 47,
+     "measuredAt": "2026-12-08T00:00:46Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 47000,
+     "location": {
+      "lat": 36.00054948513872,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.611,
+     "altitudeAccuracyM": 2,
+     "seq": 48,
+     "measuredAt": "2026-12-08T00:00:47Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 48000,
+     "location": {
+      "lat": 36.000561176311884,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.667,
+     "altitudeAccuracyM": 2,
+     "seq": 49,
+     "measuredAt": "2026-12-08T00:00:48Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 49000,
+     "location": {
+      "lat": 36.00057286748505,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.722,
+     "altitudeAccuracyM": 2,
+     "seq": 50,
+     "measuredAt": "2026-12-08T00:00:49Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 50000,
+     "location": {
+      "lat": 36.00058455865821,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.778,
+     "altitudeAccuracyM": 2,
+     "seq": 51,
+     "measuredAt": "2026-12-08T00:00:50Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 51000,
+     "location": {
+      "lat": 36.000596249831375,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.833,
+     "altitudeAccuracyM": 2,
+     "seq": 52,
+     "measuredAt": "2026-12-08T00:00:51Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 52000,
+     "location": {
+      "lat": 36.00060794100454,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.889,
+     "altitudeAccuracyM": 2,
+     "seq": 53,
+     "measuredAt": "2026-12-08T00:00:52Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 53000,
+     "location": {
+      "lat": 36.0006196321777,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 2.944,
+     "altitudeAccuracyM": 2,
+     "seq": 54,
+     "measuredAt": "2026-12-08T00:00:53Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 54000,
+     "location": {
+      "lat": 36.00063132335087,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.0,
+     "altitudeAccuracyM": 2,
+     "seq": 55,
+     "measuredAt": "2026-12-08T00:00:54Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 55000,
+     "location": {
+      "lat": 36.00064301452404,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.056,
+     "altitudeAccuracyM": 2,
+     "seq": 56,
+     "measuredAt": "2026-12-08T00:00:55Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 56000,
+     "location": {
+      "lat": 36.0006547056972,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.111,
+     "altitudeAccuracyM": 2,
+     "seq": 57,
+     "measuredAt": "2026-12-08T00:00:56Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 57000,
+     "location": {
+      "lat": 36.000666396870365,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.167,
+     "altitudeAccuracyM": 2,
+     "seq": 58,
+     "measuredAt": "2026-12-08T00:00:57Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 58000,
+     "location": {
+      "lat": 36.00067808804353,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.222,
+     "altitudeAccuracyM": 2,
+     "seq": 59,
+     "measuredAt": "2026-12-08T00:00:58Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 59000,
+     "location": {
+      "lat": 36.00068977921669,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.278,
+     "altitudeAccuracyM": 2,
+     "seq": 60,
+     "measuredAt": "2026-12-08T00:00:59Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 60000,
+     "location": {
+      "lat": 36.000701470389856,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.333,
+     "altitudeAccuracyM": 2,
+     "seq": 61,
+     "measuredAt": "2026-12-08T00:01:00Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 61000,
+     "location": {
+      "lat": 36.00071316156302,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.389,
+     "altitudeAccuracyM": 2,
+     "seq": 62,
+     "measuredAt": "2026-12-08T00:01:01Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 62000,
+     "location": {
+      "lat": 36.000724852736184,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.444,
+     "altitudeAccuracyM": 2,
+     "seq": 63,
+     "measuredAt": "2026-12-08T00:01:02Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 63000,
+     "location": {
+      "lat": 36.00073654390935,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.5,
+     "altitudeAccuracyM": 2,
+     "seq": 64,
+     "measuredAt": "2026-12-08T00:01:03Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 64000,
+     "location": {
+      "lat": 36.00074823508251,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.556,
+     "altitudeAccuracyM": 2,
+     "seq": 65,
+     "measuredAt": "2026-12-08T00:01:04Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 65000,
+     "location": {
+      "lat": 36.000759926255675,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.611,
+     "altitudeAccuracyM": 2,
+     "seq": 66,
+     "measuredAt": "2026-12-08T00:01:05Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 66000,
+     "location": {
+      "lat": 36.00077161742884,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.667,
+     "altitudeAccuracyM": 2,
+     "seq": 67,
+     "measuredAt": "2026-12-08T00:01:06Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 67000,
+     "location": {
+      "lat": 36.000783308602,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.722,
+     "altitudeAccuracyM": 2,
+     "seq": 68,
+     "measuredAt": "2026-12-08T00:01:07Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 68000,
+     "location": {
+      "lat": 36.00079499977517,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.778,
+     "altitudeAccuracyM": 2,
+     "seq": 69,
+     "measuredAt": "2026-12-08T00:01:08Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 69000,
+     "location": {
+      "lat": 36.00080669094834,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.833,
+     "altitudeAccuracyM": 2,
+     "seq": 70,
+     "measuredAt": "2026-12-08T00:01:09Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 70000,
+     "location": {
+      "lat": 36.0008183821215,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.889,
+     "altitudeAccuracyM": 2,
+     "seq": 71,
+     "measuredAt": "2026-12-08T00:01:10Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 71000,
+     "location": {
+      "lat": 36.000830073294665,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 3.944,
+     "altitudeAccuracyM": 2,
+     "seq": 72,
+     "measuredAt": "2026-12-08T00:01:11Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 72000,
+     "location": {
+      "lat": 36.00084176446783,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.0,
+     "altitudeAccuracyM": 2,
+     "seq": 73,
+     "measuredAt": "2026-12-08T00:01:12Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 73000,
+     "location": {
+      "lat": 36.00085345564099,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.056,
+     "altitudeAccuracyM": 2,
+     "seq": 74,
+     "measuredAt": "2026-12-08T00:01:13Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 74000,
+     "location": {
+      "lat": 36.00086514681416,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.111,
+     "altitudeAccuracyM": 2,
+     "seq": 75,
+     "measuredAt": "2026-12-08T00:01:14Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 75000,
+     "location": {
+      "lat": 36.00087683798732,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.167,
+     "altitudeAccuracyM": 2,
+     "seq": 76,
+     "measuredAt": "2026-12-08T00:01:15Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 76000,
+     "location": {
+      "lat": 36.000888529160484,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.222,
+     "altitudeAccuracyM": 2,
+     "seq": 77,
+     "measuredAt": "2026-12-08T00:01:16Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 77000,
+     "location": {
+      "lat": 36.00090022033365,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.278,
+     "altitudeAccuracyM": 2,
+     "seq": 78,
+     "measuredAt": "2026-12-08T00:01:17Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 78000,
+     "location": {
+      "lat": 36.00091191150681,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.333,
+     "altitudeAccuracyM": 2,
+     "seq": 79,
+     "measuredAt": "2026-12-08T00:01:18Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 79000,
+     "location": {
+      "lat": 36.000923602679975,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.389,
+     "altitudeAccuracyM": 2,
+     "seq": 80,
+     "measuredAt": "2026-12-08T00:01:19Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 80000,
+     "location": {
+      "lat": 36.00093529385314,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.444,
+     "altitudeAccuracyM": 2,
+     "seq": 81,
+     "measuredAt": "2026-12-08T00:01:20Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 81000,
+     "location": {
+      "lat": 36.0009469850263,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.5,
+     "altitudeAccuracyM": 2,
+     "seq": 82,
+     "measuredAt": "2026-12-08T00:01:21Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 82000,
+     "location": {
+      "lat": 36.00095867619947,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.556,
+     "altitudeAccuracyM": 2,
+     "seq": 83,
+     "measuredAt": "2026-12-08T00:01:22Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 83000,
+     "location": {
+      "lat": 36.00097036737263,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.611,
+     "altitudeAccuracyM": 2,
+     "seq": 84,
+     "measuredAt": "2026-12-08T00:01:23Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 84000,
+     "location": {
+      "lat": 36.000982058545794,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.667,
+     "altitudeAccuracyM": 2,
+     "seq": 85,
+     "measuredAt": "2026-12-08T00:01:24Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 85000,
+     "location": {
+      "lat": 36.000993749718965,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.722,
+     "altitudeAccuracyM": 2,
+     "seq": 86,
+     "measuredAt": "2026-12-08T00:01:25Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 86000,
+     "location": {
+      "lat": 36.00100544089213,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.778,
+     "altitudeAccuracyM": 2,
+     "seq": 87,
+     "measuredAt": "2026-12-08T00:01:26Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 87000,
+     "location": {
+      "lat": 36.00101713206529,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.833,
+     "altitudeAccuracyM": 2,
+     "seq": 88,
+     "measuredAt": "2026-12-08T00:01:27Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 88000,
+     "location": {
+      "lat": 36.00102882323846,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.889,
+     "altitudeAccuracyM": 2,
+     "seq": 89,
+     "measuredAt": "2026-12-08T00:01:28Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 89000,
+     "location": {
+      "lat": 36.00104051441162,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 4.944,
+     "altitudeAccuracyM": 2,
+     "seq": 90,
+     "measuredAt": "2026-12-08T00:01:29Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 90000,
+     "location": {
+      "lat": 36.001052205584784,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.0,
+     "altitudeAccuracyM": 2,
+     "seq": 91,
+     "measuredAt": "2026-12-08T00:01:30Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 91000,
+     "location": {
+      "lat": 36.00106389675795,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.056,
+     "altitudeAccuracyM": 2,
+     "seq": 92,
+     "measuredAt": "2026-12-08T00:01:31Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 92000,
+     "location": {
+      "lat": 36.00107558793111,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.111,
+     "altitudeAccuracyM": 2,
+     "seq": 93,
+     "measuredAt": "2026-12-08T00:01:32Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 93000,
+     "location": {
+      "lat": 36.001087279104276,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.167,
+     "altitudeAccuracyM": 2,
+     "seq": 94,
+     "measuredAt": "2026-12-08T00:01:33Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 94000,
+     "location": {
+      "lat": 36.00109897027744,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.222,
+     "altitudeAccuracyM": 2,
+     "seq": 95,
+     "measuredAt": "2026-12-08T00:01:34Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 95000,
+     "location": {
+      "lat": 36.0011106614506,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.278,
+     "altitudeAccuracyM": 2,
+     "seq": 96,
+     "measuredAt": "2026-12-08T00:01:35Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 96000,
+     "location": {
+      "lat": 36.00112235262377,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.333,
+     "altitudeAccuracyM": 2,
+     "seq": 97,
+     "measuredAt": "2026-12-08T00:01:36Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 97000,
+     "location": {
+      "lat": 36.00113404379693,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.389,
+     "altitudeAccuracyM": 2,
+     "seq": 98,
+     "measuredAt": "2026-12-08T00:01:37Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 98000,
+     "location": {
+      "lat": 36.001145734970095,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.444,
+     "altitudeAccuracyM": 2,
+     "seq": 99,
+     "measuredAt": "2026-12-08T00:01:38Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 99000,
+     "location": {
+      "lat": 36.00115742614326,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.5,
+     "altitudeAccuracyM": 2,
+     "seq": 100,
+     "measuredAt": "2026-12-08T00:01:39Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 100000,
+     "location": {
+      "lat": 36.00116911731643,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.556,
+     "altitudeAccuracyM": 2,
+     "seq": 101,
+     "measuredAt": "2026-12-08T00:01:40Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 101000,
+     "location": {
+      "lat": 36.00118080848959,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.611,
+     "altitudeAccuracyM": 2,
+     "seq": 102,
+     "measuredAt": "2026-12-08T00:01:41Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 102000,
+     "location": {
+      "lat": 36.00119249966276,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.667,
+     "altitudeAccuracyM": 2,
+     "seq": 103,
+     "measuredAt": "2026-12-08T00:01:42Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 103000,
+     "location": {
+      "lat": 36.00120419083592,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.722,
+     "altitudeAccuracyM": 2,
+     "seq": 104,
+     "measuredAt": "2026-12-08T00:01:43Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 104000,
+     "location": {
+      "lat": 36.001215882009085,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.778,
+     "altitudeAccuracyM": 2,
+     "seq": 105,
+     "measuredAt": "2026-12-08T00:01:44Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 105000,
+     "location": {
+      "lat": 36.00122757318225,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.833,
+     "altitudeAccuracyM": 2,
+     "seq": 106,
+     "measuredAt": "2026-12-08T00:01:45Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 106000,
+     "location": {
+      "lat": 36.00123926435541,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.889,
+     "altitudeAccuracyM": 2,
+     "seq": 107,
+     "measuredAt": "2026-12-08T00:01:46Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 107000,
+     "location": {
+      "lat": 36.001250955528576,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 5.944,
+     "altitudeAccuracyM": 2,
+     "seq": 108,
+     "measuredAt": "2026-12-08T00:01:47Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 108000,
+     "location": {
+      "lat": 36.00126264670174,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.0,
+     "altitudeAccuracyM": 2,
+     "seq": 109,
+     "measuredAt": "2026-12-08T00:01:48Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 109000,
+     "location": {
+      "lat": 36.001274337874904,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.056,
+     "altitudeAccuracyM": 2,
+     "seq": 110,
+     "measuredAt": "2026-12-08T00:01:49Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 110000,
+     "location": {
+      "lat": 36.00128602904807,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.111,
+     "altitudeAccuracyM": 2,
+     "seq": 111,
+     "measuredAt": "2026-12-08T00:01:50Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 111000,
+     "location": {
+      "lat": 36.00129772022123,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.167,
+     "altitudeAccuracyM": 2,
+     "seq": 112,
+     "measuredAt": "2026-12-08T00:01:51Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 112000,
+     "location": {
+      "lat": 36.001309411394395,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.222,
+     "altitudeAccuracyM": 2,
+     "seq": 113,
+     "measuredAt": "2026-12-08T00:01:52Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 113000,
+     "location": {
+      "lat": 36.00132110256756,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.278,
+     "altitudeAccuracyM": 2,
+     "seq": 114,
+     "measuredAt": "2026-12-08T00:01:53Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 114000,
+     "location": {
+      "lat": 36.00133279374072,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.333,
+     "altitudeAccuracyM": 2,
+     "seq": 115,
+     "measuredAt": "2026-12-08T00:01:54Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 115000,
+     "location": {
+      "lat": 36.00134448491389,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.389,
+     "altitudeAccuracyM": 2,
+     "seq": 116,
+     "measuredAt": "2026-12-08T00:01:55Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 116000,
+     "location": {
+      "lat": 36.00135617608706,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.444,
+     "altitudeAccuracyM": 2,
+     "seq": 117,
+     "measuredAt": "2026-12-08T00:01:56Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 117000,
+     "location": {
+      "lat": 36.00136786726022,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.5,
+     "altitudeAccuracyM": 2,
+     "seq": 118,
+     "measuredAt": "2026-12-08T00:01:57Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 118000,
+     "location": {
+      "lat": 36.001379558433385,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.556,
+     "altitudeAccuracyM": 2,
+     "seq": 119,
+     "measuredAt": "2026-12-08T00:01:58Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 119000,
+     "location": {
+      "lat": 36.00139124960655,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.611,
+     "altitudeAccuracyM": 2,
+     "seq": 120,
+     "measuredAt": "2026-12-08T00:01:59Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 120000,
+     "location": {
+      "lat": 36.00140294077971,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.667,
+     "altitudeAccuracyM": 2,
+     "seq": 121,
+     "measuredAt": "2026-12-08T00:02:00Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 121000,
+     "location": {
+      "lat": 36.001414631952876,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.722,
+     "altitudeAccuracyM": 2,
+     "seq": 122,
+     "measuredAt": "2026-12-08T00:02:01Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 122000,
+     "location": {
+      "lat": 36.00142632312604,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.778,
+     "altitudeAccuracyM": 2,
+     "seq": 123,
+     "measuredAt": "2026-12-08T00:02:02Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 123000,
+     "location": {
+      "lat": 36.001438014299204,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.833,
+     "altitudeAccuracyM": 2,
+     "seq": 124,
+     "measuredAt": "2026-12-08T00:02:03Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 124000,
+     "location": {
+      "lat": 36.00144970547237,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.889,
+     "altitudeAccuracyM": 2,
+     "seq": 125,
+     "measuredAt": "2026-12-08T00:02:04Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 125000,
+     "location": {
+      "lat": 36.00146139664553,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 6.944,
+     "altitudeAccuracyM": 2,
+     "seq": 126,
+     "measuredAt": "2026-12-08T00:02:05Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 126000,
+     "location": {
+      "lat": 36.001473087818695,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.0,
+     "altitudeAccuracyM": 2,
+     "seq": 127,
+     "measuredAt": "2026-12-08T00:02:06Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 127000,
+     "location": {
+      "lat": 36.00148477899186,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.056,
+     "altitudeAccuracyM": 2,
+     "seq": 128,
+     "measuredAt": "2026-12-08T00:02:07Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 128000,
+     "location": {
+      "lat": 36.00149647016502,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.111,
+     "altitudeAccuracyM": 2,
+     "seq": 129,
+     "measuredAt": "2026-12-08T00:02:08Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 129000,
+     "location": {
+      "lat": 36.00150816133819,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.167,
+     "altitudeAccuracyM": 2,
+     "seq": 130,
+     "measuredAt": "2026-12-08T00:02:09Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 130000,
+     "location": {
+      "lat": 36.00151985251135,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.222,
+     "altitudeAccuracyM": 2,
+     "seq": 131,
+     "measuredAt": "2026-12-08T00:02:10Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 131000,
+     "location": {
+      "lat": 36.00153154368452,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.278,
+     "altitudeAccuracyM": 2,
+     "seq": 132,
+     "measuredAt": "2026-12-08T00:02:11Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 132000,
+     "location": {
+      "lat": 36.001543234857685,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.333,
+     "altitudeAccuracyM": 2,
+     "seq": 133,
+     "measuredAt": "2026-12-08T00:02:12Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 133000,
+     "location": {
+      "lat": 36.00155492603085,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.389,
+     "altitudeAccuracyM": 2,
+     "seq": 134,
+     "measuredAt": "2026-12-08T00:02:13Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 134000,
+     "location": {
+      "lat": 36.00156661720401,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.444,
+     "altitudeAccuracyM": 2,
+     "seq": 135,
+     "measuredAt": "2026-12-08T00:02:14Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 135000,
+     "location": {
+      "lat": 36.00157830837718,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.5,
+     "altitudeAccuracyM": 2,
+     "seq": 136,
+     "measuredAt": "2026-12-08T00:02:15Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 136000,
+     "location": {
+      "lat": 36.00158999955034,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.556,
+     "altitudeAccuracyM": 2,
+     "seq": 137,
+     "measuredAt": "2026-12-08T00:02:16Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 137000,
+     "location": {
+      "lat": 36.001601690723504,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.611,
+     "altitudeAccuracyM": 2,
+     "seq": 138,
+     "measuredAt": "2026-12-08T00:02:17Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 138000,
+     "location": {
+      "lat": 36.00161338189667,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.667,
+     "altitudeAccuracyM": 2,
+     "seq": 139,
+     "measuredAt": "2026-12-08T00:02:18Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 139000,
+     "location": {
+      "lat": 36.00162507306983,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.722,
+     "altitudeAccuracyM": 2,
+     "seq": 140,
+     "measuredAt": "2026-12-08T00:02:19Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 140000,
+     "location": {
+      "lat": 36.001636764242996,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.778,
+     "altitudeAccuracyM": 2,
+     "seq": 141,
+     "measuredAt": "2026-12-08T00:02:20Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 141000,
+     "location": {
+      "lat": 36.00164845541616,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.833,
+     "altitudeAccuracyM": 2,
+     "seq": 142,
+     "measuredAt": "2026-12-08T00:02:21Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 142000,
+     "location": {
+      "lat": 36.00166014658932,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.889,
+     "altitudeAccuracyM": 2,
+     "seq": 143,
+     "measuredAt": "2026-12-08T00:02:22Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 143000,
+     "location": {
+      "lat": 36.00167183776249,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 7.944,
+     "altitudeAccuracyM": 2,
+     "seq": 144,
+     "measuredAt": "2026-12-08T00:02:23Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 144000,
+     "location": {
+      "lat": 36.00168352893565,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.0,
+     "altitudeAccuracyM": 2,
+     "seq": 145,
+     "measuredAt": "2026-12-08T00:02:24Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 145000,
+     "location": {
+      "lat": 36.001695220108815,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.056,
+     "altitudeAccuracyM": 2,
+     "seq": 146,
+     "measuredAt": "2026-12-08T00:02:25Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 146000,
+     "location": {
+      "lat": 36.001706911281985,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.111,
+     "altitudeAccuracyM": 2,
+     "seq": 147,
+     "measuredAt": "2026-12-08T00:02:26Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 147000,
+     "location": {
+      "lat": 36.00171860245515,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.167,
+     "altitudeAccuracyM": 2,
+     "seq": 148,
+     "measuredAt": "2026-12-08T00:02:27Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 148000,
+     "location": {
+      "lat": 36.00173029362831,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.222,
+     "altitudeAccuracyM": 2,
+     "seq": 149,
+     "measuredAt": "2026-12-08T00:02:28Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 149000,
+     "location": {
+      "lat": 36.00174198480148,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.278,
+     "altitudeAccuracyM": 2,
+     "seq": 150,
+     "measuredAt": "2026-12-08T00:02:29Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 150000,
+     "location": {
+      "lat": 36.00175367597464,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.333,
+     "altitudeAccuracyM": 2,
+     "seq": 151,
+     "measuredAt": "2026-12-08T00:02:30Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 151000,
+     "location": {
+      "lat": 36.001765367147804,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.389,
+     "altitudeAccuracyM": 2,
+     "seq": 152,
+     "measuredAt": "2026-12-08T00:02:31Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 152000,
+     "location": {
+      "lat": 36.00177705832097,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.444,
+     "altitudeAccuracyM": 2,
+     "seq": 153,
+     "measuredAt": "2026-12-08T00:02:32Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 153000,
+     "location": {
+      "lat": 36.00178874949413,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.5,
+     "altitudeAccuracyM": 2,
+     "seq": 154,
+     "measuredAt": "2026-12-08T00:02:33Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 154000,
+     "location": {
+      "lat": 36.001800440667296,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.556,
+     "altitudeAccuracyM": 2,
+     "seq": 155,
+     "measuredAt": "2026-12-08T00:02:34Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 155000,
+     "location": {
+      "lat": 36.00181213184046,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.611,
+     "altitudeAccuracyM": 2,
+     "seq": 156,
+     "measuredAt": "2026-12-08T00:02:35Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 156000,
+     "location": {
+      "lat": 36.00182382301362,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.667,
+     "altitudeAccuracyM": 2,
+     "seq": 157,
+     "measuredAt": "2026-12-08T00:02:36Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 157000,
+     "location": {
+      "lat": 36.00183551418679,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.722,
+     "altitudeAccuracyM": 2,
+     "seq": 158,
+     "measuredAt": "2026-12-08T00:02:37Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 158000,
+     "location": {
+      "lat": 36.00184720535995,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.778,
+     "altitudeAccuracyM": 2,
+     "seq": 159,
+     "measuredAt": "2026-12-08T00:02:38Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 159000,
+     "location": {
+      "lat": 36.001858896533115,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.833,
+     "altitudeAccuracyM": 2,
+     "seq": 160,
+     "measuredAt": "2026-12-08T00:02:39Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 160000,
+     "location": {
+      "lat": 36.00187058770628,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.889,
+     "altitudeAccuracyM": 2,
+     "seq": 161,
+     "measuredAt": "2026-12-08T00:02:40Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 161000,
+     "location": {
+      "lat": 36.00188227887945,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 8.944,
+     "altitudeAccuracyM": 2,
+     "seq": 162,
+     "measuredAt": "2026-12-08T00:02:41Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 162000,
+     "location": {
+      "lat": 36.00189397005261,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.0,
+     "altitudeAccuracyM": 2,
+     "seq": 163,
+     "measuredAt": "2026-12-08T00:02:42Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 163000,
+     "location": {
+      "lat": 36.00190566122578,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.056,
+     "altitudeAccuracyM": 2,
+     "seq": 164,
+     "measuredAt": "2026-12-08T00:02:43Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 164000,
+     "location": {
+      "lat": 36.00191735239894,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.111,
+     "altitudeAccuracyM": 2,
+     "seq": 165,
+     "measuredAt": "2026-12-08T00:02:44Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 165000,
+     "location": {
+      "lat": 36.001929043572105,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.167,
+     "altitudeAccuracyM": 2,
+     "seq": 166,
+     "measuredAt": "2026-12-08T00:02:45Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 166000,
+     "location": {
+      "lat": 36.00194073474527,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.222,
+     "altitudeAccuracyM": 2,
+     "seq": 167,
+     "measuredAt": "2026-12-08T00:02:46Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 167000,
+     "location": {
+      "lat": 36.00195242591843,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.278,
+     "altitudeAccuracyM": 2,
+     "seq": 168,
+     "measuredAt": "2026-12-08T00:02:47Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 168000,
+     "location": {
+      "lat": 36.001964117091596,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.333,
+     "altitudeAccuracyM": 2,
+     "seq": 169,
+     "measuredAt": "2026-12-08T00:02:48Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 169000,
+     "location": {
+      "lat": 36.00197580826476,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.389,
+     "altitudeAccuracyM": 2,
+     "seq": 170,
+     "measuredAt": "2026-12-08T00:02:49Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 170000,
+     "location": {
+      "lat": 36.001987499437924,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.444,
+     "altitudeAccuracyM": 2,
+     "seq": 171,
+     "measuredAt": "2026-12-08T00:02:50Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 171000,
+     "location": {
+      "lat": 36.00199919061109,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.5,
+     "altitudeAccuracyM": 2,
+     "seq": 172,
+     "measuredAt": "2026-12-08T00:02:51Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 172000,
+     "location": {
+      "lat": 36.00201088178425,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.556,
+     "altitudeAccuracyM": 2,
+     "seq": 173,
+     "measuredAt": "2026-12-08T00:02:52Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 173000,
+     "location": {
+      "lat": 36.002022572957415,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.611,
+     "altitudeAccuracyM": 2,
+     "seq": 174,
+     "measuredAt": "2026-12-08T00:02:53Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 174000,
+     "location": {
+      "lat": 36.00203426413058,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.667,
+     "altitudeAccuracyM": 2,
+     "seq": 175,
+     "measuredAt": "2026-12-08T00:02:54Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 175000,
+     "location": {
+      "lat": 36.00204595530374,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.722,
+     "altitudeAccuracyM": 2,
+     "seq": 176,
+     "measuredAt": "2026-12-08T00:02:55Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 176000,
+     "location": {
+      "lat": 36.002057646476906,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.778,
+     "altitudeAccuracyM": 2,
+     "seq": 177,
+     "measuredAt": "2026-12-08T00:02:56Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 177000,
+     "location": {
+      "lat": 36.00206933765008,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.833,
+     "altitudeAccuracyM": 2,
+     "seq": 178,
+     "measuredAt": "2026-12-08T00:02:57Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 178000,
+     "location": {
+      "lat": 36.00208102882324,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.889,
+     "altitudeAccuracyM": 2,
+     "seq": 179,
+     "measuredAt": "2026-12-08T00:02:58Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 179000,
+     "location": {
+      "lat": 36.002092719996405,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 9.944,
+     "altitudeAccuracyM": 2,
+     "seq": 180,
+     "measuredAt": "2026-12-08T00:02:59Z"
+    },
+    {
+     "kind": "GPS",
+     "elapsedMs": 180000,
+     "location": {
+      "lat": 36.00210441116957,
+      "lng": 127.0
+     },
+     "accuracyM": 3,
+     "speedMps": 1.3,
+     "speedAccuracyMps": 0.1,
+     "altitudeM": 10.0,
+     "altitudeAccuracyM": 2,
+     "seq": 181,
+     "measuredAt": "2026-12-08T00:03:00Z"
+    },
+    {
+     "kind": "PAUSE",
+     "elapsedMs": 181000,
+     "seq": 182,
+     "measuredAt": "2026-12-08T00:03:01Z"
+    },
+    {
+     "kind": "END",
+     "elapsedMs": 182000,
+     "reason": "USER",
+     "seq": 183,
+     "measuredAt": "2026-12-08T00:03:02Z"
+    }
+   ],
+   "expected": {
+    "distanceM": 234.00016884471904,
+    "estimatedCaloriesKcal": 17.067831530151064
    }
   }
  ]

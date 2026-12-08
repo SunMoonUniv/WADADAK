@@ -7,7 +7,8 @@ import java.util.List;
  * <ul>
  *   <li>CALORIE_V1(PACE_V4 이하·버전 없음): 체중 × 거리(km). 과거 기록은 다시 계산하지 않는다</li>
  *   <li>CALORIE_V2(PACE_V5): 걷기 구간은 Pandolf 걷기 공식(1.5 + 1.5v² W/kg), 달리기 구간은 ACSM 달리기 공식
- *       (0.2 ml/kg/m + 안정 3.5 ml/kg/분)을 쓰고, 오르막은 누적 상승 높이만큼 더한다.
+ *       (0.2 ml/kg/m + 안정 3.5 ml/kg/분)을 쓴다. 오르막은 누적 상승에 들어간 오르막마다 높이 × 계수를 더하는데,
+ *       그 시간에 걸은 비율만큼 걷기 1.8, 달린 비율만큼 달리기 0.9 ml/kg/m를 쓴다(ACSM).
  *       정지·일시정지·GPS 공백 시간은 지어내지 않는다</li>
  * </ul>
  */
@@ -20,28 +21,44 @@ public final class RunCalories {
     /** 산소 1ml ≈ 5cal = 20.92J. 걷기 에너지(J/kg)를 산소(ml/kg)로 바꿀 때 쓴다 */
     static final double J_PER_ML = 20.92;
     static final double RUN_ML_PER_KG_M = 0.2;
-    static final double REST_ML_PER_KG_MIN = 3.5, CLIMB_ML_PER_KG_M = 0.9;
+    static final double REST_ML_PER_KG_MIN = 3.5, RUN_CLIMB_ML_PER_KG_M = 0.9, WALK_CLIMB_ML_PER_KG_M = 1.8;
+    /** 누적 상승에 더해진 오르막 하나. 시각은 기록 시작부터의 ms */
+    public record Climb(long startMs, long endMs, double heightM) {}
     /** 산소 1L ≈ 5kcal. ml/kg × kg ÷ 1000 × 5 = ÷ 200 */
     static final double ML_PER_KCAL = 200.0;
 
     private RunCalories() {}
 
+    static boolean walking(FreeRunCalculator.Travel t) {
+        return t.distance() * 1000 < WALK_MAX_MPS * (t.end() - t.start());
+    }
+
     public static Double estimate(String calculationVersion, Double weightKg, double distanceM,
-                                  List<FreeRunCalculator.Travel> travels, Double elevationGainM) {
+                                  List<FreeRunCalculator.Travel> travels, List<Climb> climbs) {
         if (weightKg == null) return null;
         if (!VERSION_V2.equals(calculationVersion)) return weightKg * distanceM / 1000.0;
         double oxygen = 0;
         for (FreeRunCalculator.Travel t : travels) {
             long dt = t.end() - t.start();
             if (dt <= 0) continue;
-            if (t.distance() * 1000 < WALK_MAX_MPS * dt) {
+            if (walking(t)) {
                 double speed = t.distance() * 1000 / dt;
                 oxygen += (WALK_STAND_W_PER_KG + WALK_SPEED_W_PER_KG * speed * speed) * dt / 1000.0 / J_PER_ML;
             } else {
                 oxygen += RUN_ML_PER_KG_M * t.distance() + REST_ML_PER_KG_MIN * dt / 60000.0;
             }
         }
-        if (elevationGainM != null && elevationGainM > 0) oxygen += CLIMB_ML_PER_KG_M * elevationGainM;
+        for (Climb c : climbs) {
+            if (!(c.heightM() > 0)) continue;
+            long walkMs = 0, runMs = 0;
+            for (FreeRunCalculator.Travel t : travels) {
+                long overlap = Math.min(t.end(), c.endMs()) - Math.max(t.start(), c.startMs());
+                if (overlap <= 0) continue;
+                if (walking(t)) walkMs += overlap; else runMs += overlap;
+            }
+            oxygen += walkMs + runMs == 0 ? RUN_CLIMB_ML_PER_KG_M * c.heightM()
+                : c.heightM() * (WALK_CLIMB_ML_PER_KG_M * walkMs + RUN_CLIMB_ML_PER_KG_M * runMs) / (walkMs + runMs);
+        }
         return oxygen * weightKg / ML_PER_KCAL;
     }
 }

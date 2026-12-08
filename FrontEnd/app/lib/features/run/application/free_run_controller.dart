@@ -275,9 +275,7 @@ class FreeRunController extends ChangeNotifier {
       estimatedCaloriesKcal: calculator.caloriesFor(
         run.weightKg,
         run.inputs.firstOrNull?.reason,
-        elevationGainM: calculator
-            .liveElevationStats(run.inputs)
-            .elevationGainM,
+        climbs: calculator.liveElevationStats(run.inputs).climbs,
       ),
       ghostPending: run.ghost != null,
       inputs: run.inputs

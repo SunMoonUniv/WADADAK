@@ -33,7 +33,10 @@ void main() {
           for (final t in c['travels'] as List)
             RunTravel(t[0] as int, t[1] as int, (t[2] as num).toDouble()),
         ],
-        elevationGainM: (c['elevationGainM'] as num?)?.toDouble(),
+        climbs: [
+          for (final t in c['climbs'] as List)
+            RunClimb(t[0] as int, t[1] as int, (t[2] as num).toDouble()),
+        ],
       );
       final expected = c['expected'] as num?;
       expect(actual, expected == null ? isNull : closeTo(expected, 1e-9));
@@ -50,6 +53,11 @@ void main() {
           .toList();
       final calc = recording_models.RunCalculator.replay(inputs);
       final expected = c['expected'] as Map;
+      final stats = calc.resultStats(inputs);
+      expect(
+        stats.climbs.fold<double>(0, (sum, climb) => sum + climb.heightM),
+        closeTo(stats.elevationGainM ?? 0, 1e-9),
+      );
       expect(
         calc.distanceM,
         closeTo((expected['distanceM'] as num).toDouble(), 1e-6),
@@ -58,7 +66,7 @@ void main() {
         calc.caloriesFor(
           inputs.first.weightKg,
           inputs.first.reason,
-          elevationGainM: calc.resultStats(inputs).elevationGainM,
+          climbs: calc.resultStats(inputs).climbs,
         ),
         closeTo((expected['estimatedCaloriesKcal'] as num).toDouble(), 1e-6),
       );
