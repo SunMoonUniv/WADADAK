@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * Registered record. Key: runRecordId; free runs have no courseId.
  *
- * @param suspicionReasons 이상 기록 의심 사유(PACE_TOO_FAST · STRIDE_IMPLAUSIBLE · NO_CADENCE). 관리자 조회용, 판정에 쓰지 않는다.
+ * @param suspicionReasons 이상 기록 의심 사유(PACE_TOO_FAST · STRIDE_IMPLAUSIBLE · NO_CADENCE · MOCK_LOCATION). 관리자 조회용, 판정에 쓰지 않는다.
  *                         필드가 없던 이전 메시지는 빈 목록으로 받는다
  */
 public record RunSessionEndedEvent(UUID eventId, Instant occurredAt,

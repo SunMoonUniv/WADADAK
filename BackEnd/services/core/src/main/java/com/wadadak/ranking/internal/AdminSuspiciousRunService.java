@@ -35,7 +35,7 @@ class AdminSuspiciousRunService {
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
     /** 목록 필터로 받는 사유. run의 RunSuspicion.Reason과 같은 이름이다. 응답은 저장된 문자열을 그대로 준다 */
-    enum Reason { PACE_TOO_FAST, STRIDE_IMPLAUSIBLE, NO_CADENCE }
+    enum Reason { PACE_TOO_FAST, STRIDE_IMPLAUSIBLE, NO_CADENCE, MOCK_LOCATION }
 
     /**
      * @param distanceMeters       러닝 전체 거리(m)
