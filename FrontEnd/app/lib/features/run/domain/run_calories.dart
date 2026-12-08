@@ -11,8 +11,9 @@ const runCaloriesWalkMaxMps = 2.0;
 ///
 /// - CALORIE_V1 (PACE_V4 or older, or no version): weight × distance (km).
 ///   Older records are never recalculated with the new formula.
-/// - CALORIE_V2 (PACE_V5): per moving travel, ACSM walking (0.1) or running
-///   (0.2) ml/kg/m plus resting 3.5 ml/kg/min, then 0.9 ml/kg per metre of
+/// - CALORIE_V2 (PACE_V5): walking travels use Pandolf (1977)
+///   1.5 + 1.5·v² W/kg (20.92 J per ml O2); running travels use ACSM
+///   0.2 ml/kg/m plus resting 3.5 ml/kg/min; then 0.9 ml/kg per metre of
 ///   measured elevation gain. Stops, pauses and GPS gaps add nothing.
 double? estimateRunCalories(
   double? weightKg,
@@ -34,10 +35,12 @@ double? estimateRunCalories(
   for (final t in travels) {
     final dt = t.endMs - t.startMs;
     if (dt <= 0) continue;
-    final perMeter = t.distanceM * 1000 < runCaloriesWalkMaxMps * dt
-        ? 0.1
-        : 0.2;
-    oxygen += perMeter * t.distanceM + 3.5 * dt / 60000.0;
+    if (t.distanceM * 1000 < runCaloriesWalkMaxMps * dt) {
+      final speed = t.distanceM * 1000 / dt;
+      oxygen += (1.5 + 1.5 * speed * speed) * dt / 1000.0 / 20.92;
+    } else {
+      oxygen += 0.2 * t.distanceM + 3.5 * dt / 60000.0;
+    }
   }
   if (elevationGainM != null && elevationGainM > 0) {
     oxygen += 0.9 * elevationGainM;

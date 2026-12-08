@@ -47,7 +47,7 @@
    "expected": 370.825
   },
   {
-   "name": "v2_walk_1km_12m30s",
+   "name": "v2_walk_1km_12m30s_pandolf",
    "version": "PACE_V5",
    "weightKg": 65,
    "distanceM": 1000,
@@ -59,7 +59,7 @@
     ]
    ],
    "elevationGainM": 0,
-   "expected": 46.71875
+   "expected": 48.54804015296366
   },
   {
    "name": "v2_exact_2mps_is_running",
@@ -105,6 +105,21 @@
    ],
    "elevationGainM": null,
    "expected": null
+  },
+  {
+   "name": "v2_brisk_walk_6_4kmh_1km",
+   "version": "PACE_V5",
+   "weightKg": 65,
+   "distanceM": 1000,
+   "travels": [
+    [
+     0,
+     559284,
+     1000
+    ]
+   ],
+   "elevationGainM": null,
+   "expected": 54.69890685005916
   }
  ],
  "runs": [
@@ -3751,7 +3766,7 @@
    ],
    "expected": {
     "distanceM": 514.7003713849817,
-    "estimatedCaloriesKcal": 36.425749668951475
+    "estimatedCaloriesKcal": 36.61764997042437
    }
   },
   {

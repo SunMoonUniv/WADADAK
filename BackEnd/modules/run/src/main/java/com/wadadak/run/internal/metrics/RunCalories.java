@@ -6,15 +6,20 @@ import java.util.List;
  * 추정 소모 칼로리. 앱 run_calories.dart와 계산 순서까지 같게 유지한다.
  * <ul>
  *   <li>CALORIE_V1(PACE_V4 이하·버전 없음): 체중 × 거리(km). 과거 기록은 다시 계산하지 않는다</li>
- *   <li>CALORIE_V2(PACE_V5): ACSM 산소 소비 공식. 이동 구간마다 걷기/달리기 계수와 안정 대사를 더하고,
- *       오르막은 누적 상승 높이만큼 더한다. 정지·일시정지·GPS 공백 시간은 지어내지 않는다</li>
+ *   <li>CALORIE_V2(PACE_V5): 걷기 구간은 Pandolf 걷기 공식(1.5 + 1.5v² W/kg), 달리기 구간은 ACSM 달리기 공식
+ *       (0.2 ml/kg/m + 안정 3.5 ml/kg/분)을 쓰고, 오르막은 누적 상승 높이만큼 더한다.
+ *       정지·일시정지·GPS 공백 시간은 지어내지 않는다</li>
  * </ul>
  */
 public final class RunCalories {
     public static final String VERSION_V2 = "PACE_V5";
     /** 걷기→달리기로 바뀌는 보통 속도(약 7.2km/h). 이보다 느린 이동 구간은 걷기 공식을 쓴다 */
     public static final double WALK_MAX_MPS = 2.0;
-    static final double WALK_ML_PER_KG_M = 0.1, RUN_ML_PER_KG_M = 0.2;
+    /** Pandolf(1977) 걷기: 서 있는 대사 1.5 W/kg + 1.5 × 속도² W/kg. ACSM 걷기 공식은 빠른 걸음에서 낮게 나와 쓰지 않는다 */
+    static final double WALK_STAND_W_PER_KG = 1.5, WALK_SPEED_W_PER_KG = 1.5;
+    /** 산소 1ml ≈ 5cal = 20.92J. 걷기 에너지(J/kg)를 산소(ml/kg)로 바꿀 때 쓴다 */
+    static final double J_PER_ML = 20.92;
+    static final double RUN_ML_PER_KG_M = 0.2;
     static final double REST_ML_PER_KG_MIN = 3.5, CLIMB_ML_PER_KG_M = 0.9;
     /** 산소 1L ≈ 5kcal. ml/kg × kg ÷ 1000 × 5 = ÷ 200 */
     static final double ML_PER_KCAL = 200.0;
@@ -29,8 +34,12 @@ public final class RunCalories {
         for (FreeRunCalculator.Travel t : travels) {
             long dt = t.end() - t.start();
             if (dt <= 0) continue;
-            double perMeter = t.distance() * 1000 < WALK_MAX_MPS * dt ? WALK_ML_PER_KG_M : RUN_ML_PER_KG_M;
-            oxygen += perMeter * t.distance() + REST_ML_PER_KG_MIN * dt / 60000.0;
+            if (t.distance() * 1000 < WALK_MAX_MPS * dt) {
+                double speed = t.distance() * 1000 / dt;
+                oxygen += (WALK_STAND_W_PER_KG + WALK_SPEED_W_PER_KG * speed * speed) * dt / 1000.0 / J_PER_ML;
+            } else {
+                oxygen += RUN_ML_PER_KG_M * t.distance() + REST_ML_PER_KG_MIN * dt / 60000.0;
+            }
         }
         if (elevationGainM != null && elevationGainM > 0) oxygen += CLIMB_ML_PER_KG_M * elevationGainM;
         return oxygen * weightKg / ML_PER_KCAL;
