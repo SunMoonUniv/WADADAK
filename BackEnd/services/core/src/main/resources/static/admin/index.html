@@ -847,7 +847,7 @@ async function deleteCourse(courseId, memo) {
 // ---------- 이상 기록 (run의 RunSuspicion) ----------
 // 의심 표시일 뿐이라 조회만 한다. 랭킹 · 기록은 바뀌지 않는다(정책 ERR-08)
 const SUSPICION = {
-  PACE_TOO_FAST: ["기록이 너무 빠름", "danger"], STRIDE_IMPLAUSIBLE: ["보폭이 비정상", "danger"], NO_CADENCE: ["걸음 기록 없음", "warning"],
+  PACE_TOO_FAST: ["기록이 너무 빠름", "danger"], STRIDE_IMPLAUSIBLE: ["보폭이 비정상", "danger"], NO_CADENCE: ["걸음 기록 없음", "warning"], MOCK_LOCATION: ["모의 위치 감지", "danger"],
 };
 const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":").replace(/^00:/, "");
 const paceText = (s, m) => { const p = Math.round(s * 1000 / m); return `${Math.floor(p / 60)}'${String(p % 60).padStart(2, "0")}"/km`; };
@@ -858,7 +858,8 @@ function renderSuspicious() {
     <h2>이상 기록</h2>
     <p class="lead">부정행위가 의심되는 러닝 기록이에요. 확정된 것이 아니고, 랭킹에는 그대로 있어요</p>
     <p class="hint">기록이 너무 빠름: 코스 완주 시간이 세계기록의 1.1배보다 짧아요. 보폭이 비정상: 빠르게 이동했는데 걸음이 너무 적어요(자전거 · 킥보드 등).
-      걸음 기록 없음: 걸음 센서나 권한이 없는 기기도 나와서, 이것만으로는 판단하기 어려워요.</p>
+      걸음 기록 없음: 걸음 센서나 권한이 없는 기기도 나와서, 이것만으로는 판단하기 어려워요.
+      모의 위치 감지: 러닝 중 GPS 조작 앱이 켜져 있었어요. 그 구간은 거리에 넣지 않았어요(외장 GPS 수신기도 나올 수 있어요).</p>
     <div class="filters" id="suspicious-filters">
       ${select("reason", "사유", [["", "전체"], ...Object.entries(SUSPICION).map(([k, [t]]) => [k, t])], s.reason)}
       ${select("days", "기간", [["", "전체"], [1, "오늘"], [7, "최근 7일"], [30, "최근 30일"]], s.days)}

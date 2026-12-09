@@ -20,8 +20,13 @@ public final class RunSuspicion {
         /** 달리는 속도 구간에서 보폭(거리 ÷ 걸음)이 {@link #MAX_STRIDE_M}를 넘는 거리 비율이 {@link #MAX_BAD_STRIDE_RATIO} 초과 */
         STRIDE_IMPLAUSIBLE,
         /** 케이던스 입력이 하나도 없어 보폭을 볼 수 없음. 걸음 센서가 없는 기기도 여기 걸린다 */
-        NO_CADENCE
+        NO_CADENCE,
+        /** 앱이 모의 위치(Android isMock)를 감지해 그 구간을 GAP(reason {@link #MOCK_LOCATION_GAP})으로 보냄 */
+        MOCK_LOCATION
     }
+
+    /** 앱이 모의 위치 점을 버리고 남기는 GAP 사유 */
+    static final String MOCK_LOCATION_GAP = "MOCK_LOCATION";
 
     // ponytail: 실주행 검증 전 잠정값. 오탐이 보이면 조정하고, 확정되면 설정으로 옮긴다
     static final double RECORD_MARGIN = 1.1;
@@ -54,6 +59,9 @@ public final class RunSuspicion {
             reasons.add(Reason.NO_CADENCE);
         } else if (badStrideRatio(cadence, travels(inputs)) > MAX_BAD_STRIDE_RATIO) {
             reasons.add(Reason.STRIDE_IMPLAUSIBLE);
+        }
+        if (inputs.stream().anyMatch(i -> i.kind() == Kind.GAP && MOCK_LOCATION_GAP.equals(i.reason()))) {
+            reasons.add(Reason.MOCK_LOCATION);
         }
         return List.copyOf(reasons);
     }

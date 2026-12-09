@@ -305,8 +305,9 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
   int? countdown;
   int? get countdownStepRemainingMs => countdown == null
       ? null
-      : (_countdownStep.inMilliseconds - _countdownStepClock.elapsedMilliseconds)
-          .clamp(0, _countdownStep.inMilliseconds);
+      : (_countdownStep.inMilliseconds -
+                _countdownStepClock.elapsedMilliseconds)
+            .clamp(0, _countdownStep.inMilliseconds);
   bool preparing = false, syncing = false, loadingHistory = false;
   bool _disposed = false, _ticking = false, _syncDisabled = false;
   Future<void>? _binding, _shutdown;
@@ -317,6 +318,10 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
   int _networkFailures = 0;
   DateTime? _retryAt;
   Position? _latest;
+
+  /// 측정 스트림의 마지막 위치가 모의 위치였는지
+  bool _mockLocation = false;
+  static const mockLocationMessage = '모의 위치(GPS 조작) 앱을 끄고 시작해 주세요.';
   DateTime? _lastFixAt;
   bool _gapOpen = false;
   LocalRun? get run =>
@@ -386,13 +391,17 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
   bool _wearPreparingCourse = false;
   String? get wearReadyId => _wearReadyId;
   bool get wearStarting =>
-      _wearFix != null || _wearStart != null || _wearCountdown ||
+      _wearFix != null ||
+      _wearStart != null ||
+      _wearCountdown ||
       _wearPreparingCourse;
 
   static const wearCourseWait = Duration(minutes: 15);
 
   Future<void> prepareWearStart() async {
-    if (courseStart != null || selectedFreeGhost != null || hasPendingGhostStart) {
+    if (courseStart != null ||
+        selectedFreeGhost != null ||
+        hasPendingGhostStart) {
       return;
     }
     final selection = selectedCourse;
@@ -741,6 +750,9 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
       await location.ensurePermission(precise: true);
       final position = await location.currentPosition();
       if (generation != _generation || _disposed) return;
+      if (position.isMocked) {
+        throw const DeviceSetupException(mockLocationMessage);
+      }
       if (_lifecycleState() != AppLifecycleState.resumed) {
         throw const DeviceSetupException('앱으로 돌아온 뒤 러닝을 시작해 주세요.');
       }
@@ -829,6 +841,9 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
       }
       if (!waitForWear && _lifecycleState() != AppLifecycleState.resumed) {
         return;
+      }
+      if (_mockLocation) {
+        throw const DeviceSetupException(mockLocationMessage);
       }
       if ((waitForWear && _gps == null) ||
           _latest == null ||
@@ -952,8 +967,9 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
       }
       course = start?.course;
       courseRunId = start == null ? null : runId;
-      _wearCourseRunId =
-          (wearCourse || waitForWear) && start != null ? runId : null;
+      _wearCourseRunId = (wearCourse || waitForWear) && start != null
+          ? runId
+          : null;
       final geometry = start == null
           ? null
           : RouteGeometry(start.snapshot.route, breaks: start.snapshot.breaks);
@@ -1156,6 +1172,7 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
     routeGuidance!.restoreUserState(current.guidanceState);
     routeGuidance!.alertOpen = false; // Do not replay historical alerts/audio.
     _latest = null;
+    _mockLocation = false;
     _lastFixAt = null;
     _gapOpen = true;
     gpsNotice = '대결을 이어가고 있어요. 새 GPS 신호를 기다려요.';
@@ -1454,11 +1471,12 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
         )
         .listen((p) {
           final start = courseStart;
-          if (start == null ||
-              _disposed ||
-              !RunLocationPolicy.usable(p, _utcNow())) {
-            return;
+          if (start == null || _disposed) return;
+          if (start.mocked != p.isMocked) {
+            start.mocked = p.isMocked;
+            _notify();
           }
+          if (p.isMocked || !RunLocationPolicy.usable(p, _utcNow())) return;
           start.position = GeoPoint(p.latitude, p.longitude);
           _notify();
         }, onError: (Object e) => unawaited(_operationError(e)));
@@ -1529,6 +1547,12 @@ class RunController extends ChangeNotifier with WidgetsBindingObserver {
 
   void _onPosition(Position p, int token) {
     if (storageFault || _disposed || token != _locationGeneration) return;
+    _mockLocation = p.isMocked;
+    if (p.isMocked) {
+      // 기록하지 않는다. 서버가 이 GAP 사유로 이상 기록(MOCK_LOCATION)을 표시한다
+      unawaited(_markGap('MOCK_LOCATION'));
+      return;
+    }
     if (!RunLocationPolicy.fresh(p, _utcNow())) {
       unawaited(_markGap('STALE_FIX'));
       return;

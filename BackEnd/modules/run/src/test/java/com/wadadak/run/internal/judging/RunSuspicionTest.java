@@ -44,6 +44,19 @@ class RunSuspicionTest {
     }
 
     @Test
+    void mockLocationGapIsFlagged() {
+        List<Input> inputs = run(300, 3.3, 2.8);
+        inputs.add(inputs.size() - 1, new Input(inputs.size() - 1, Kind.GAP, 150_000, T0.plusMillis(150_000), null, null,
+                "MOCK_LOCATION", null, null, null, null, null, null, null, null, null));
+        assertThat(RunSuspicion.check(null, inputs)).containsExactly(Reason.MOCK_LOCATION);
+        // 일반 GPS 끊김은 의심하지 않는다
+        List<Input> ordinary = run(300, 3.3, 2.8);
+        ordinary.add(ordinary.size() - 1, new Input(ordinary.size() - 1, Kind.GAP, 150_000, T0.plusMillis(150_000), null, null,
+                "NO_FIX", null, null, null, null, null, null, null, null, null));
+        assertThat(RunSuspicion.check(null, ordinary)).isEmpty();
+    }
+
+    @Test
     void ordinaryRunIsClean() {
         // 3.3m/s(5:03/km), 초당 2.8걸음 → 보폭 1.18m
         assertThat(RunSuspicion.check(completed(1000, 303), run(300, 3.3, 2.8))).isEmpty();

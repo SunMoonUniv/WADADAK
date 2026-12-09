@@ -123,6 +123,9 @@ class CourseStart {
   /// 마지막으로 받은 현재 위치.
   GeoPoint position;
 
+  /// 마지막 위치가 모의 위치(GPS 조작 앱)였는지. 켜져 있으면 시작 버튼을 끈다
+  bool mocked = false;
+
   GeoPoint get start => snapshot.route.first;
   double get distanceToStartM => position.distanceTo(start);
   bool get nearStart => distanceToStartM <= radiusM;
