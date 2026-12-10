@@ -35,8 +35,8 @@ import java.util.UUID;
 @ConditionalOnProperty(name = "app.stub.course-planner", havingValue = "false", matchIfMissing = true)
 class PlannerService implements CoursePlanner {
 
-    static final int PLAN_LIMIT = 20;
-    static final int PARSE_LIMIT = 50;
+    static final int PLAN_LIMIT = 500;
+    static final int PARSE_LIMIT = 500;
     /** 후보의 편의점 수: 경로에서 이 거리(m) 안 */
     static final int STORE_METERS = 50;
     /** 후보의 화장실 수: 경로에서 이 거리(m) 안. 주소로 찾은 좌표라 건물 · 공원 가운데에 찍혀 편의점보다 넓게 본다 */

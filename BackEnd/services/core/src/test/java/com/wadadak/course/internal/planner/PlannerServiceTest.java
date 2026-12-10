@@ -239,9 +239,9 @@ class PlannerServiceTest {
     @Test
     void quotaCountsTodaysPlans() {
         when(repository.used(MEMBER, TODAY, PlannerRepository.PLAN)).thenReturn(3);
-        assertThat(service.quota(MEMBER)).isEqualTo(new CoursePlanner.PlanQuota(20, 17));
+        assertThat(service.quota(MEMBER)).isEqualTo(new CoursePlanner.PlanQuota(500, 497));
 
-        when(repository.used(MEMBER, TODAY, PlannerRepository.PLAN)).thenReturn(25);
+        when(repository.used(MEMBER, TODAY, PlannerRepository.PLAN)).thenReturn(501);
         assertThat(service.quota(MEMBER).remaining()).isZero();
     }
 

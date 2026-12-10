@@ -11,10 +11,10 @@ import java.util.UUID;
  */
 interface CoursePlanner {
 
-    /** 문장으로 폼을 채운다. 하루 50회, 넘으면 COURSE-013 */
+    /** 문장으로 폼을 채운다. 하루 500회, 넘으면 COURSE-013 */
     PlanForm parse(UUID memberId, String text);
 
-    /** 후보를 만든다. 하루 20회, 넘으면 COURSE-012 */
+    /** 후보를 만든다. 하루 500회, 넘으면 COURSE-012 */
     PlanResult plan(UUID memberId, PlanRequest request);
 
     /** 오늘(Asia/Seoul) 남은 코스 자동 생성 횟수 */

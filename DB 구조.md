@@ -678,7 +678,7 @@ erDiagram
 | `plan_count` | `INTEGER` | | 그날 센 요청 수. 0 이상 |
 
 - `daily_plan_counts_uk`: `UNIQUE (member_id, plan_date, kind)`
-- 하루 한도는 `PLAN` 20회, `PARSE` 50회다(정책 문서 B3 `자동 생성` B3-A05). 날짜가 바뀌면 새 행이라 Asia/Seoul 00:00에 다시 센다.
+- 하루 한도는 `PLAN` 500회, `PARSE` 500회다(정책 문서 B3 `자동 생성` B3-A05). 날짜가 바뀌면 새 행이라 Asia/Seoul 00:00에 다시 센다.
 - 요청 전에 `INSERT … ON CONFLICT DO UPDATE SET plan_count = plan_count + 1 WHERE plan_count < 한도 RETURNING plan_count` 한 문장으로 1을 더한다. 행이 나오지 않으면 한도에 닿은 것이다. 한 문장이라 같은 회원의 동시 요청도 한도를 넘지 않는다.
 - 세지 않는 요청(장소를 못 찾았거나 너무 멀거나 출발지 지역을 확인하지 못해 길을 찾지 않은 요청, 서버 장애)은 끝난 뒤 1을 뺀다. 0 아래로 내려가지 않는다.
 

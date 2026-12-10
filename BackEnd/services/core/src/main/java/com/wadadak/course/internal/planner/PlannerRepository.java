@@ -17,9 +17,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 class PlannerRepository {
 
-    /** 코스 자동 생성(하루 20회) */
+    /** 코스 자동 생성(하루 500회) */
     static final String PLAN = "PLAN";
-    /** 조건 자동 채우기(하루 50회) */
+    /** 조건 자동 채우기(하루 500회) */
     static final String PARSE = "PARSE";
 
     private final JdbcTemplate jdbcTemplate;

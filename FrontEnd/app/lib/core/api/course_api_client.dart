@@ -1027,13 +1027,13 @@ class CourseApiClient {
   static const _plans = '$_courses/plans';
 
   /// 문장 → 조건(B3 `자동 생성` A1 `조건 자동 채우기`). 문장은 서버가 외부 판단 모델로 보낸다(정책 B3-A06).
-  /// 하루 50회 초과 COURSE-013, 빈 문장 · 200자 초과 COMMON-001.
+  /// 하루 500회 초과 COURSE-013, 빈 문장 · 200자 초과 COMMON-001.
   Future<PlanForm> parsePlan(String text) async {
     final data = await callApi(() => _dio.post('$_plans/parse', data: {'text': text}));
     return PlanForm.fromJson(data! as Map);
   }
 
-  /// 길을 따라가는 후보 최대 3개(A7 `코스 찾기`). 하루 20회 초과 COURSE-012, 조건이 맞지 않으면 COMMON-001.
+  /// 길을 따라가는 후보 최대 3개(A7 `코스 찾기`). 하루 500회 초과 COURSE-012, 조건이 맞지 않으면 COMMON-001.
   /// [paceSecPerKm]는 시간을 거리로 바꿀 평소 페이스다. 없으면 서버가 6분 30초로 본다.
   Future<PlanResult> planCourse(PlanForm form, {required GeoPoint currentLocation, int? paceSecPerKm}) async {
     final data = await callApi(() => _dio.post(_plans, data: {
@@ -1044,7 +1044,7 @@ class CourseApiClient {
     return PlanResult.fromJson(data! as Map);
   }
 
-  /// 오늘(Asia/Seoul) 남은 코스 자동 생성 횟수(A1 · A8). 하루 20회다.
+  /// 오늘(Asia/Seoul) 남은 코스 자동 생성 횟수(A1 · A8). 하루 500회다.
   Future<TypeQuota> planQuota() async {
     final data = await callApi(() => _dio.get('$_plans/quota'));
     return TypeQuota._fromJson(data! as Map);
