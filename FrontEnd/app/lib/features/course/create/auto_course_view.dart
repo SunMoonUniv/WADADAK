@@ -340,7 +340,7 @@ class _AutoCourseViewState extends ConsumerState<AutoCourseView> {
     );
   }
 
-  /// A8. 하루 20회(정책 B3-A05).
+  /// A8. 하루 500회(정책 B3-A05).
   Widget _limit() => Column(
         children: [
           const Expanded(
@@ -348,7 +348,7 @@ class _AutoCourseViewState extends ConsumerState<AutoCourseView> {
               child: SingleChildScrollView(
                 child: WdStateMessage(
                   title: '오늘 코스 추천을 모두 썼어요',
-                  message: '코스 추천은 하루 20번까지 쓸 수 있어요.\n내일 00:00부터 다시 쓸 수 있어요.',
+                  message: '코스 추천은 하루 500번까지 쓸 수 있어요.\n내일 00:00부터 다시 쓸 수 있어요.',
                   icon: WdIcons.pause,
                 ),
               ),

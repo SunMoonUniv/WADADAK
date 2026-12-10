@@ -29,7 +29,7 @@ import java.util.UUID;
  *     <li>plans 상태 시험: 출발 장소 "없는 장소" PLACE_NOT_FOUND, 도착 · 경유지 "한강" PLACE_TOO_FAR, 출발 장소 "섬" NO_CANDIDATES,
  *     "중복" SIMILAR_EXISTS, "한도" COURSE-012</li>
  *     <li>parse: 선문대 출발 · 한 바퀴 · 5km · 큰길 피하기. 문장에 "초보"가 있으면 거리를 비우고, "주식"이면 무관 요청, "한도"면 COURSE-013</li>
- *     <li>quota: 20회 중 19회 남음</li>
+ *     <li>quota: 500회 중 499회 남음</li>
  * </ul>
  */
 @Component
@@ -85,7 +85,7 @@ class PlannerStub implements CoursePlanner, StubImplementation {
 
     @Override
     public PlanQuota quota(UUID memberId) {
-        return new PlanQuota(20, 19);
+        return new PlanQuota(500, 499);
     }
 
     private static String strip(String s) {

@@ -169,8 +169,8 @@ class PlannerControllerTest {
         MvcTestResult result = mvc.get().uri("/api/v1/courses/plans/quota").with(member()).exchange();
 
         assertThat(result).hasStatusOk();
-        assertThat(result).bodyJson().extractingPath("$.data.limit").isEqualTo(20);
-        assertThat(result).bodyJson().extractingPath("$.data.remaining").isEqualTo(19);
+        assertThat(result).bodyJson().extractingPath("$.data.limit").isEqualTo(500);
+        assertThat(result).bodyJson().extractingPath("$.data.remaining").isEqualTo(499);
     }
 
     @Test
