@@ -104,15 +104,21 @@ RunHistoryRow _fromLocal(recording.LocalRun r) {
       'startedAt': r.startedAt.toIso8601String(),
     }, r.syncState);
   }
-  final metrics =
-      (r.result?['metrics'] as Map?)?.cast<String, dynamic>() ??
-      recording.RunCalculator.replay(r.inputs).at(r.checkpointMs).toJson();
+  final resultMetrics = (r.result?['metrics'] as Map?)?.cast<String, dynamic>();
+  final calculator = resultMetrics == null || r.result == null
+      ? recording.RunCalculator.replay(r.inputs)
+      : null;
+  final metrics = resultMetrics ?? calculator!.at(r.checkpointMs).toJson();
+  final version = r.inputs.firstOrNull?.reason;
   final enriched = {
     ...metrics,
     if (r.result == null)
-      'estimatedCaloriesKcal': estimateRunCalories(
+      'estimatedCaloriesKcal': calculator!.caloriesFor(
         r.weightKg,
-        (metrics['distanceM'] as num).toDouble(),
+        version,
+        stats: version == runCaloriesV2Version
+            ? calculator.resultStats(r.inputs)
+            : null,
       ),
   };
   return _row(r.id, r.startedAt, enriched, r.syncState, null, null);

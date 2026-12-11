@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'recording_models.dart' as recording;
 import 'motion_pace.dart';
+import 'run_calories.dart';
 import 'run_lap.dart';
 
 typedef RunHeartRateSummary = ({int averageBpm, int maxBpm});
@@ -17,8 +18,18 @@ class RunResultStats {
     this.bestLapNumber,
     this.bestLapPaceSecondsPerKm,
     this.bestPaceSecondsPerKm,
+    this.climbs = const [],
+    this.descents = const [],
   });
   final String version;
+
+  /// Climbs counted in [elevationGainM] (calorie walking/running split).
+  /// Calculated only; not part of the result JSON.
+  final List<RunClimb> climbs;
+
+  /// Descents found by the same rules on flipped heights (calorie saving).
+  /// Calculated only; not part of the result JSON.
+  final List<RunClimb> descents;
   final String? elevationSource;
   final double? elevationGainM, bestLapPaceSecondsPerKm, bestPaceSecondsPerKm;
   final bool elevationPartial;
@@ -77,6 +88,7 @@ class RunResultStats {
     double? bestPace;
     var totalDistance = 0.0, coveredDistance = 0.0, gain = 0.0;
     var measured = false, usedPressure = false, usedGps = false;
+    final climbs = <RunClimb>[], descents = <RunClimb>[];
     final pressure = _pressureSamples(inputs);
     var pressureIndex = 0;
     for (final segment in segments) {
@@ -133,6 +145,8 @@ class RunResultStats {
       final barometer = _barometerElevation(
         pressure.sublist(pressureStart, pressureIndex),
         distanceAt,
+        climbs,
+        descents,
       );
       if (barometer.gainM != null) {
         measured = true;
@@ -149,7 +163,11 @@ class RunResultStats {
           measured = true;
           usedGps = true;
           coveredDistance += blockDistance;
-          gain += _gain(_gpsPoints(block));
+          gain += _gainAndDescents(
+            _gpsPoints(block),
+            climbs: climbs,
+            descents: descents,
+          );
         }
         block = [];
         blockDistance = 0;
@@ -196,6 +214,8 @@ class RunResultStats {
       bestLapNumber: best?.number,
       bestLapPaceSecondsPerKm: best?.paceSecondsPerKm,
       bestPaceSecondsPerKm: bestPace,
+      climbs: List.unmodifiable(climbs),
+      descents: List.unmodifiable(descents),
     );
   }
 
@@ -267,6 +287,8 @@ class RunResultStats {
   static _ElevationResult _barometerElevation(
     List<recording.RunInput> samples,
     double Function(int) distanceAt,
+    List<RunClimb> climbs,
+    List<RunClimb> descents,
   ) {
     var block = <_ElevationPoint>[];
     var gain = 0.0, covered = 0.0;
@@ -275,7 +297,12 @@ class RunResultStats {
       if (block.length >= 3 &&
           block.last.elapsedMs - block.first.elapsedMs >= 2000) {
         measured = true;
-        gain += _gain(block, barometric: true);
+        gain += _gainAndDescents(
+          block,
+          barometric: true,
+          climbs: climbs,
+          descents: descents,
+        );
         covered += block.last.distanceM - block.first.distanceM;
       }
       block = [];
@@ -325,7 +352,29 @@ class RunResultStats {
     ];
   }
 
-  static double _gain(List<_ElevationPoint> points, {bool barometric = false}) {
+  /// Elevation gain; descents use the same noise rules on flipped heights.
+  static double _gainAndDescents(
+    List<_ElevationPoint> points, {
+    bool barometric = false,
+    required List<RunClimb> climbs,
+    required List<RunClimb> descents,
+  }) {
+    _gain(
+      [
+        for (final p in points)
+          _ElevationPoint(p.elapsedMs, -p.height, p.accuracyM, p.distanceM),
+      ],
+      barometric: barometric,
+      climbs: descents,
+    );
+    return _gain(points, barometric: barometric, climbs: climbs);
+  }
+
+  static double _gain(
+    List<_ElevationPoint> points, {
+    bool barometric = false,
+    List<RunClimb>? climbs,
+  }) {
     // Keep the 5s median and persistence checks for both sources. GPS also
     // requires a rise exceeding its endpoint errors; pressure uses 1.5m.
     var low = 0, high = 0;
@@ -424,6 +473,13 @@ class RunResultStats {
             supported(peak, floor)) {
           if (heights[peak] - heights[valley] >= threshold(valley, peak)) {
             total += heights[peak] - heights[valley];
+            climbs?.add(
+              RunClimb(
+                points[valley].elapsedMs,
+                points[peak].elapsedMs,
+                heights[peak] - heights[valley],
+              ),
+            );
           }
           valley = floor;
           peak = crest;
@@ -444,13 +500,20 @@ class RunResultStats {
         peak = last;
       }
     }
-    return total +
-        (rising &&
-                peak != null &&
-                valley != null &&
-                heights[peak] - heights[valley] >= threshold(valley, peak)
-            ? heights[peak] - heights[valley]
-            : 0);
+    if (rising &&
+        peak != null &&
+        valley != null &&
+        heights[peak] - heights[valley] >= threshold(valley, peak)) {
+      climbs?.add(
+        RunClimb(
+          points[valley].elapsedMs,
+          points[peak].elapsedMs,
+          heights[peak] - heights[valley],
+        ),
+      );
+      return total + (heights[peak] - heights[valley]);
+    }
+    return total;
   }
 }
 

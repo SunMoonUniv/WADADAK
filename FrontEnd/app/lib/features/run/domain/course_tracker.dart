@@ -202,7 +202,7 @@ class CourseTracker {
   void feed(List<RunInput> inputs) {
     if (inputsAreFiltered ||
         inputs.isEmpty ||
-        inputs.first.reason != 'PACE_V4') {
+        !GpsPathFilter.filters(inputs.first.reason)) {
       _feedFiltered(inputs);
       return;
     }

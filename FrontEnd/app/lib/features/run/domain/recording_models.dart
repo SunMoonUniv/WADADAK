@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'motion_pace.dart';
+import 'run_calories.dart';
 import 'run_lap.dart';
 import 'run_cadence.dart';
 import 'run_result_stats.dart';
@@ -394,6 +395,21 @@ class RunCalculator {
     _previous = null;
     _segment = null;
   }
+
+  /// Estimated calories for [version] (the START calculation version).
+  /// [stats] (result or live elevation stats) give the climbs and descents.
+  double? caloriesFor(
+    double? weightKg,
+    String? version, {
+    RunResultStats? stats,
+  }) => estimateRunCalories(
+    weightKg,
+    distanceM,
+    version: version,
+    travels: _v2 ? _motion.travels : _travels,
+    climbs: stats?.climbs ?? const [],
+    descents: stats?.descents ?? const [],
+  );
 
   RunMetrics at(int ms) {
     final active = activeMs + (!paused && !ended ? ms - lastMs : 0);

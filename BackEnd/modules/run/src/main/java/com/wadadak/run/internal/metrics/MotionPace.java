@@ -10,7 +10,7 @@ import java.util.List;
 /** Versioned motion replay; PACE_V3 rejects isolated speed-inconsistent fixes. */
 final class MotionPace {
     static boolean usesMotion(String version) {
-        return "PACE_V2".equals(version) || "PACE_V3".equals(version) || "PACE_V4".equals(version);
+        return "PACE_V2".equals(version) || "PACE_V3".equals(version) || GpsPathFilter.filters(version);
     }
     private boolean balanced;
     private Input suspect;
@@ -34,7 +34,7 @@ final class MotionPace {
     }
     private void addNormalized(Input p) {
         if (ended) return;
-        if (p.kind() == Kind.START) balanced = "PACE_V3".equals(p.reason()) || "PACE_V4".equals(p.reason());
+        if (p.kind() == Kind.START) balanced = "PACE_V3".equals(p.reason()) || GpsPathFilter.filters(p.reason());
         if (!balanced || p.kind() == Kind.START || p.kind() == Kind.CADENCE ||
             p.kind() == Kind.BAROMETER || p.kind() == Kind.SEGMENT_END) {
             accept(p); return;

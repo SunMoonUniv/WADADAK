@@ -8,12 +8,16 @@ import java.util.List;
 
 /** PACE_V4 derived coordinates only; raw inputs, timestamps and sequence numbers are immutable. */
 public final class GpsPathFilter {
+    /** PACE_V5는 PACE_V4와 같은 경로·이동 계산에 칼로리 공식(CALORIE_V2)만 바뀐 버전이다 */
+    public static boolean filters(String version) {
+        return "PACE_V4".equals(version) || "PACE_V5".equals(version);
+    }
     private boolean enabled;
     private Input before, pending, stationary;
     private final List<Input> deferred = new ArrayList<>();
 
     public static List<Input> normalize(List<Input> inputs) {
-        if (inputs.isEmpty() || !"PACE_V4".equals(inputs.getFirst().reason())) return inputs;
+        if (inputs.isEmpty() || !filters(inputs.getFirst().reason())) return inputs;
         var filter = new GpsPathFilter();
         var result = new ArrayList<Input>();
         for (var input : inputs) result.addAll(filter.add(input));
@@ -22,7 +26,7 @@ public final class GpsPathFilter {
     }
 
     public List<Input> add(Input p) {
-        if (p.kind() == Kind.START) enabled = "PACE_V4".equals(p.reason());
+        if (p.kind() == Kind.START) enabled = filters(p.reason());
         if (!enabled) return List.of(p);
         var out = new ArrayList<Input>();
         if (p.kind() == Kind.CADENCE || p.kind() == Kind.BAROMETER || p.kind() == Kind.SEGMENT_END) {
